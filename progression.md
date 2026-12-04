@@ -1,0 +1,189 @@
+## Session 164 — Ouverture du chapitre Next.js : choix du cours, pnpm, installation, chapitres 01 à 03
+
+**Durée** : ~4h (mercredi, 10h50-19h05 avec pauses). Énergie bonne. Pas d'arrêt net.
+*(Mardi soir après la S163, ~15 min : exercice Provider `FavorisProvider` → 🔴 2ᵉ rechute, le Provider appelait `useFavoris()` ; correction demandée et donnée.)*
+
+**🎹 Raccourci** : `Ctrl+Alt+↓` / `↑` — pas encore eu l'occasion, reconduit.
+
+---
+
+### Révision éclair (3 items, indépendants)
+
+- **Écrire — Provider `ModeProvider`** 🟢 : `useState<Mode>` + `basculer` en forme `prev =>`, ne lit pas son propre Context. Juste à froid le lendemain de la rechute.
+- **Prédire — event loop (N+2)** 🟢 : `A C F D E B` juste. Rappel demandé sur `Promise` / `Promise.resolve()` (donné : états, `.then` → microtâche, promesse déjà tenue reste asynchrone).
+- **Prédire — `memo` à froid** 🟢 : seul `Fiche` se rend, juste. Raison demandée : primitive comparée par valeur / objet littéral = nouvelle référence → tableau donné.
+
+### Décisions d'organisation (Next.js)
+
+- **Cours officiel « Learn Next.js »** (nextjs.org/learn, source vérifiée : dashboard Acme, chapitres 00 → 16) = projet d'ancrage. React Foundations sauté. Méthode : il lit le chapitre → reprise ensemble (pourquoi, questions) → il code → exercice optique pour rejouer.
+- **Dépôts** : `nextjs-dashboard` (le cours) · `nextjs-atelier` (exercices, une route par notion, **à créer au premier exercice**) · dépôt du SaaS plus tard.
+- **pnpm adopté pour le cours** (expliqué : entrepôt central + raccourcis, rigueur des dépendances, un seul gestionnaire par projet). Projets Vite restent sur npm. Équivalent de `npm ci` = `pnpm install --frozen-lockfile` (**de mémoire, à vérifier**).
+- **Vercel** : compte à créer au chapitre 6 seulement, plan Hobby gratuit. Question de la visibilité publique du déploiement à reposer au chapitre 6.
+- ⚠️ Traduction Chrome du site : lire le code et les noms d'API en anglais.
+
+### Vision SaaS — discussion produit
+
+Origine de la reconversion : outil de recherche des besoins visuels pour son groupe (~80 opticiens). Enjeux RGPD / données de santé / hébergement HDS posés. Trois architectures (fiche complète · rien stocké · **pseudonymisée, pressentie par Frédéric**). À trancher à la conception, avec le DPO du groupe.
+📄 **Fiche : `vision-saas.md`** dans les documents du projet.
+
+### Installation — `nextjs-dashboard`
+
+- `npx create-next-app@latest . --example "…/starter-example" --use-pnpm` (dossier déjà créé → `.`).
+- 🔴 → 🟢 `ERR_PNPM_IGNORED_BUILDS` (`bcrypt`, `sharp`) → `pnpm approve-builds` → `pnpm install` → `pnpm dev`. Cause comprise (scripts d'installation bloqués par sécurité). Fichier où l'autorisation est inscrite : **non vérifié** (probablement `pnpm-workspace.yaml`).
+- Versions lues : **Next.js 16.0.10** (Turbopack), **Tailwind 3.4.17** (v3 dans le starter : `@tailwind base/components/utilities`, `tailwind.config.ts` — on ne met pas à jour), **TypeScript 5.7.3**. Node 24 ✅ (minimum 20.9, doc vérifiée).
+- Erreur `baseUrl` deprecated → **« TypeScript: Select TypeScript Version → Use Workspace Version »** (recommandé par la doc), erreur disparue. Différence version embarquée de VS Code / version du projet comprise après explication.
+- ⚠️ Ne jamais lancer `npm i` dans ce projet (avertissement `baseline-browser-mapping` ignoré).
+
+### Chapitres 01 → 03 lus, 01 et 02 appliqués
+
+- Visite guidée de l'arborescence (`app/`, `.next/`, `next.config.ts`, `.env.example`, configs) 🟢 compris.
+- Chapitre 02 — questions traitées :
+  - `RootLayout` (`app/layout.tsx`) : exporté mais importé **par Next.js** (fichiers à noms réservés, `export default` obligatoire) 🟢 compris.
+  - **CSS Modules** (`.module.css` → objet, classes renommées) : 🆕 jamais vu, cours donné 🟡.
+  - Pourquoi pas `cn(styles.x, "…")` : `twMerge` ne connaît que Tailwind + CSS hors layer gagne toujours en v4 → **la solution au « je ne veux pas répéter mes classes » est le composant** 🟢 compris (« dommage qu'il faille un composant pour du CSS »).
+  - Sélecteur d'attribut `input[type='number']` 🟢 · forme objet de `clsx` (`'classes': condition`) 🟡 neuve, `cn` l'accepte aussi.
+  - `Button` : `interface … extends React.ButtonHTMLAttributes<HTMLButtonElement>` + `{ children, className, ...rest }` + `{...rest}` sur la balise 🟢 compris · `children` (`ReactNode`) vs `className` (`string`) 🟢. Vérification F12 « `children` optionnel dans le type de base » : **non faite**.
+- Chapitre 03 (polices et images) : **lu, questions préparées pour la S165**.
+
+---
+
+**Niveaux** : Provider fabrique / ne lit pas 🔴 (mardi soir) → 🟢 à froid · event loop 🟢 (N+2 tenu) · `memo` raison 🟢 à froid · pnpm 🟢 compris · structure d'un projet Next.js 🟢 compris · CSS Modules 🟡 · forme objet `clsx` 🟡 · `extends` sur une interface + `ButtonHTMLAttributes` 🟢 compris (lecture) · rest + spread de props 🟢.
+
+**🆕 Notions ouvertes ce jour** : Next.js (App Router, fichiers à noms réservés, `layout.tsx` racine) · pnpm (`-g`, `approve-builds`) · CSS Modules · `@tailwind` (v3) · forme objet de `clsx` · `interface extends` un type React.
+
+**✅ Dettes soldées** : aucune (images responsives : chapitre 03 lu, pratique à venir).
+
+**⚠️ Mes erreurs**
+
+**🔄 Cycle de reprise** : event loop → N+5 ≈ S167 · Provider → recroiser une fois sur autre code · `memo` → recroiser une fois · container queries → N+2 ≈ S165 (test 2 `md:` sans `@` toujours non confirmé) · CSS Modules → un exercice dans `nextjs-atelier`.
+
+**🔄 Rotation** : **entrent** — **`data-*` / `dataset` / sélecteur `[data-…]` : mini-cours + révision (demande explicite de Frédéric, « il s'échappe »)** · forme objet de `clsx` · CSS Module vs composant + `cn`. **Restent en priorité haute** — Provider (fabrique, ne lit pas) · `memo` · `useReducer` à écrire.
+
+**⏭️ Prochaine étape — S165**
+1. Ouverture : énergie → mini-rappel + révision `data-*` → récap S164.
+2. Questions de Frédéric sur le chapitre 03 (polices, `<Image>`).
+3. **Relier `nextjs-dashboard` à un dépôt GitHub** + mise en route sur le second PC (pnpm global à installer, puis installation des dépendances).
+4. Chapitre 04 (layouts et pages) · container queries N+2 si le temps le permet.
+
+## Session 165 — Révision `data-*` + chapitre 03 (polices, images) + dépôt GitHub + chapitre 04
+
+**Durée** : ~2h. Énergie bonne. Pas d'arrêt net.
+
+---
+
+### Mini-rappel + révision `data-*` (3 items, indépendants)
+
+Mini-cours donné en ouverture (demande S164) : attribut libre, valeur toujours chaîne, `setAttribute` / `getAttribute` (`null`) vs `dataset` (`undefined`), conversion `data-monture-id` ↔ `dataset.montureId`, sélecteur `[data-…]`, usage en délégation.
+
+- **Prédire — `dataset`** 🟢 : 4/4 juste (`"12"`, `"string"`, `"rupture"`, `undefined`), conversion camelCase comprise.
+- **Écrire — délégation** 🟡 : bloqué, débloqué en deux indices. (1) `e.getAttribute` au lieu de `e.target.getAttribute` (l'événement ≠ l'élément). (2) Tentative sans `instanceof` → `Property 'getAttribute' does not exist on type 'EventTarget'` : hiérarchie `EventTarget → Node → Element → HTMLElement → HTMLButtonElement` expliquée, `instanceof` = filtre **et** narrowing. Version finale (`Supprimer ${id}`, `!` au lieu de `?.`) **non rendue**.
+- **Écrire — sélecteur CSS** 🟡 : `[data-stock="rupture"] li` (l'espace crée un descendant) → corrigé en `li[data-stock="rupture"]` après une question.
+
+### Récap S164 donné en ouverture.
+
+### Chapitre 03 — questions traitées (doc `next/font` + chapitre vérifiés)
+
+- `next/font` vs `@import` de Google Fonts : polices téléchargées au build et auto-hébergées, aucune requête vers Google (performance, CLS, vie privée / RGPD) 🟢 compris.
+- Lusitana : `weight` **obligatoire** pour une police non variable, `subsets` accepté (lecture erronée du message d'erreur) 🟢 compris. Bon réflexe : erreurs TS + `Ctrl+Espace` pour trouver les options.
+- `.className` = propriété de l'objet renvoyé par la fonction de police (même idée que `styles.x` d'un CSS Module) 🟢.
+- `hidden` / `md:block` sur deux images : coût faible ; erreur du cours relevée (`hidden` = `display: none`, l'élément reste dans le DOM) ; solution pro = *art direction* (`<picture>`, `getImageProps`, de mémoire) → à voir sur le SaaS (dette images responsives, non soldée).
+- Lectures recommandées triées : docs Next.js images / polices en survol · MDN plus tard · SEO au chapitre 15.
+
+### Dépôt GitHub — `nextjs-dashboard`
+
+- `git status` → pas encore de dépôt (installation interrompue par l'erreur pnpm). `.gitignore` vérifié : `node_modules`, `.next`, **`.env` et `.env*.local` ignorés**, `.env.example` versionné ✅.
+- Question de Frédéric : peut-on publier un code qui n'est pas à soi ? → dépôt `vercel/next-learn` sous **licence MIT** (source vérifiée) : publication autorisée en conservant la mention → ligne d'attribution ajoutée au README. Ne pas présenter le dashboard comme un projet personnel dans le portfolio.
+- `README.md` supprimé par erreur avant le premier commit → recréé depuis la conversation.
+- `git init` → commit → dépôt créé → `branch -M main` / `remote add origin` / `push -u` ✅. Les trois commandes réexpliquées (🟡 : le `<URL du dépôt>` a été pris au pied de la lettre).
+- `pnpm install --frozen-lockfile` **vérifié dans la doc pnpm** : refuse d'installer si le lockfile n'est plus synchronisé, ne le réécrit pas. **Rituel deux machines** pour ce projet : `git pull` → `pnpm install --frozen-lockfile` → `pnpm dev`. Second PC : pas encore fait. Contenu de `pnpm-workspace.yaml` : non vérifié.
+- `pnpm start` lancé par erreur → `dev` (développement) / `build` (fabrique) / `start` (sert le build) expliqués 🟢.
+
+### Chapitre 04 (layouts et pages)
+
+- `app/dashboard/page.tsx` créé → `/dashboard` fonctionne après avoir retiré un `console.log(document.title)`.
+- 🆕 **Server Component par défaut** : un composant de `app/` s'exécute sur le serveur, pas de `document` ni de `window` 🟡 (premier contact, approfondi plus loin dans le cours).
+- Chapitre lu en entier. Application complète et questions : **S166**.
+
+---
+
+**Niveaux** : `dataset` 🟢 · délégation + narrowing `EventTarget` 🟡 · sélecteur d'attribut sur l'élément lui-même 🟡 · `next/font` 🟢 compris · `git init` → `push -u` 🟢 (avec guidage) · `dev` / `build` / `start` 🟢 · routes par dossiers 🟢 · Server Component 🟡.
+
+**🆕 Notions ouvertes ce jour** : `next/font` (police variable / non variable, `weight`, `subsets`, `.className`) · licence MIT · `--frozen-lockfile` · `next build` / `next start` · routage par dossiers · Server Component (premier contact).
+
+**✅ Dettes soldées** : aucune.
+
+**⚠️ Mes erreurs**
+
+
+**🔄 Cycle de reprise** : container queries N+2 **non joué** → S166 · event loop → N+5 ≈ S167 · Provider et `memo` → recroiser une fois · `data-*` (délégation) → recroiser.
+
+**🔄 Rotation** : **entrent** — délégation + `instanceof` (filtre et narrowing) · hiérarchie `EventTarget → Element → HTMLButtonElement` · sélecteur `élément[attribut="valeur"]` vs `[attribut] élément` · police variable / non variable (`weight`). **Restent en priorité haute** — Provider · `memo` · `useReducer` à écrire.
+
+**⏭️ Prochaine étape — S166**
+1. Révision éclair (container queries N+2 · délégation · une notion ancienne).
+2. Questions de Frédéric sur le chapitre 04, puis application complète (layouts).
+3. Chapitre 05 (navigation).
+4. Second PC dès qu'il travaille dessus : clone → pnpm global → `pnpm install --frozen-lockfile`.
+
+## Session 166 — Révision + chapitres 04-05 (routes, layouts, `Link`, `"use client"`) + création de `nextjs-atelier` + premier exercice de reprise
+
+**Durée** : ~3h (vendredi). Énergie bonne. Pas d'arrêt net.
+
+---
+
+### Révision éclair (3 items, indépendants)
+
+- **Prédire — container queries (N+2)** 🟢 : `@md:` en colonne (conteneur 256 px < 448 px), `md:` en ligne (écran 1200 px). **Test « `md:` sans `@` » enfin confirmé.** Question posée : pourquoi `md` ne vaut pas la même chose → deux échelles distinctes, écran / conteneur.
+- **Déboguer — délégation** 🟡 : `instanceof HTMLButtonElement` posé seul ✅, mais `getAttribute("commande")` au lieu de `"data-commande"` (oubli reconnu) et **`if (id === "C13")` encore là** : 2ᵉ fois qu'il code la valeur du test au lieu du cas général (voir rotation).
+- **Écrire — reducer `stockReducer`** 🟢 : juste du premier coup (`switch`, objet complet, union couverte sans `default`).
+
+### Chapitre 04 (layouts et pages) — question de fond
+
+- « Personne n'importe le layout : comment Next.js sait-il qui est `{children}` ? » → **forme longue donnée** : Next.js lit l'adresse, descend dans les dossiers, importe les `export default` de `layout.tsx` / `page.tsx` et les **emboîte en JSX** (`<RootLayout><DashboardLayout><Page /></DashboardLayout></RootLayout>`) → `children` = ce qui est entre les balises, comme son `<Dialog>`. Tableau de correspondance React Router ↔ Next.js (`<Outlet>` ↔ `{children}`, `<Route index>` ↔ `page.tsx` du dossier) + *partial rendering* 🟢 compris.
+
+### Chapitre 05 (navigation)
+
+- Dashboard : `"use: client"` (faute de frappe) → erreur « needs usePathname… Server Component » → corrigé seul après un indice.
+- Questions traitées : `<Link href>` (Next.js) vs `<Link to>` (React Router), préchargement des liens 🟢 · `usePathname()` renvoie la chaîne seule, pas d'équivalent de `NavLink` (lien actif fait à la main) 🟢 · **`"use client"`** : frontière (le fichier et ses imports), hooks + événements autorisés, Client Component aussi pré-affiché par le serveur (`document` → `useEffect`), **à placer le plus bas possible** 🟢 compris / 🟡 appliqué (voir exercice).
+- Chapitres 04 et 05 lus et appliqués dans `nextjs-dashboard`.
+
+### `nextjs-atelier` — création
+
+- 1ʳᵉ création **dans** `nextjs-dashboard` (terminal resté dans le mauvais dossier) → supprimé et recréé depuis `Repo GitHub` ✅.
+- `create-next-app` sans `--yes` (questions expliquées : `src/` = emballage facultatif, alias `@/` = depuis la racine, `AGENTS.md`, Cache Components). Réglages recommandés acceptés.
+- `package.json` comparé seul avec `projet-examen-blanc` : **Next.js 16.5.0, Tailwind 4.3.3** (v4, `@tailwindcss/turbopack`), TypeScript 5, `eslint-config-next`, champ `"packageManager": "pnpm@12.25.1"`, versions exactes 🟢 compris.
+- `git init` + premier commit faits par `create-next-app` → dépôt GitHub `nextjs-atelier` créé, push ✅.
+- **Prettier + `prettier-plugin-tailwindcss`** : `pnpm add -D --save-exact …` (traduction npm → pnpm : `install` → `add`) + `.prettierrc` avec `tailwindStylesheet: "./app/globals.css"` (rôle de la ligne expliqué : tokens `@theme` en v4). Tri vérifié : **non confirmé**. `clsx` ajouté par Frédéric.
+- **Mises à jour** (pnpm 12.26 disponible, `create-next-app`, `eslint` obsolète) : non faites. Règle posée : entre deux séances, sur les deux PC le même jour, par la même voie que l'installation (`npm install -g pnpm@latest`), **jamais le script `Invoke-WebRequest | Invoke-Expression`**. Paquets du modèle Next.js : on n'y touche pas.
+
+### Exercice de reprise (chapitres 04-05) — routes `/dashboard`, `/dashboard/montures`, `/dashboard/clients`
+
+- `export default` manquant (layout, puis page) → **pourquoi `default`** : Next.js importe ces fichiers sans connaître le nom de la fonction ; exception imposée par le framework, export nommé partout ailleurs 🟢 compris.
+- `page.tsx` obligatoire seulement pour qu'une adresse existe · `layout.tsx` facultatif et hérité (sauf le layout racine) 🟢.
+- ESLint `react/no-unescaped-entities` (apostrophes dans le JSX) → apostrophe typographique `’` ou `{"…"}`.
+- **Résultat** : fonctionne (lien actif en rouge via `usePathname` + forme objet de `clsx`, réutilisée seul ✅, barre absente de `/`, `===` exact).
+- **À reprendre (S167)** : `"use client"` posé sur **tout le layout** → sortir la `<nav>` dans un composant client séparé, le layout redevient Server Component · trois `<Link>` identiques → tableau + `.map()` · `location` → `pathname` (suggestion).
+- Questions sur l'arborescence du cours : un dossier de `app/` n'est une adresse que s'il contient `page.tsx` ou `route.ts` · `ui/` (*User Interface*, composants à l'écran, choix de nommage = `components/`) · `lib/` (fonctions sans JSX, cf. `formatEuro`) · `seed/` et `query/` = **routes d'API** (`route.ts` renvoie des données) · `page.tsx` + `route.ts` dans le même dossier = conflit 🟢 compris.
+
+---
+
+**Niveaux** : container queries 🟢 (N+2 tenu) · délégation 🟡 · reducer 🟢 · emboîtement des layouts 🟢 compris · `Link` / `usePathname` 🟢 · `"use client"` 🟢 compris / 🟡 placement · `export default` des fichiers réservés 🟢 · `page.tsx` vs `route.ts` 🟢 compris (lecture) · `pnpm add` 🟢 · forme objet de `clsx` 🟢 (réutilisée seule).
+
+**🆕 Notions ouvertes ce jour** : `"use client"` / Server Component vs Client Component · `<Link href>` et préchargement · `usePathname` · `route.ts` (routes d'API, lecture) · `src/` · alias `@/` · `react/no-unescaped-entities`.
+
+**✅ Dettes soldées** : aucune.
+
+**⚠️ Mes erreurs**
+
+**📌 Décision de Frédéric** : `nextjs-atelier` fonctionnera comme `projet-vite-local` → **un accueil routé qui liste les exercices, une notion = un dossier de route + son `page.tsx`**. L'exercice actuel est à réorganiser en ce sens. Rappel : noms de dossiers en minuscules (`exercice-use-reducer/`), puisqu'ils deviennent des adresses et que Vercel construit sous Linux.
+
+**🔄 Cycle de reprise** : container queries → N+5 ≈ S168 · event loop → N+5 ≈ S167 · notions Next.js des chapitres 01-05 → N+2 ≈ S168 · Provider et `memo` → recroiser une fois · délégation → recroiser.
+
+**🔄 Rotation** : **entrent** — `"use client"` (frontière, placement le plus bas) · `export default` obligatoire dans `page.tsx` / `layout.tsx` (et pourquoi) · `page.tsx` vs `route.ts` · `usePathname` + lien actif · 🔴 **coder le cas général, pas la valeur du test** (`if (id === "C13")`, deux fois en deux jours). **Restent en priorité haute** — Provider · `memo` · `useReducer` · délégation + `instanceof`.
+
+**⏭️ Prochaine étape — S167 (nouvelle conversation)**
+1. Ouverture : énergie → révision éclair (event loop N+5, notions Next.js, délégation) → **rappel du fonctionnement des chapitres 01 à 05** (demande de Frédéric).
+2. Finir l'exercice : navigation en composant client séparé + tableau de liens + `.map()`.
+3. Réorganiser `nextjs-atelier` en accueil routé (une notion = un dossier + `page.tsx`).
+4. Chapitre 06 (base de données) : compte Vercel, choix et tarifs du fournisseur à vérifier ensemble, question de la visibilité du déploiement.
+5. Hors séance : mise à jour de pnpm sur les deux PC · second PC (clone + `pnpm install --frozen-lockfile`) pour les deux projets.
