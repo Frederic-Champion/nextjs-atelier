@@ -187,3 +187,65 @@ Mini-cours donné en ouverture (demande S164) : attribut libre, valeur toujours 
 3. Réorganiser `nextjs-atelier` en accueil routé (une notion = un dossier + `page.tsx`).
 4. Chapitre 06 (base de données) : compte Vercel, choix et tarifs du fournisseur à vérifier ensemble, question de la visibilité du déploiement.
 5. Hors séance : mise à jour de pnpm sur les deux PC · second PC (clone + `pnpm install --frozen-lockfile`) pour les deux projets.
+
+## Session 167 — Révision + rappel chapitres 01-05 + fin de l'exercice de navigation + réorganisation de `nextjs-atelier`
+
+**Durée** : ~2h15 (samedi, 13h-17h avec pause). Énergie bonne. Arrêt volontaire avant le chapitre 06.
+
+**🎹 Raccourci** : `Ctrl+Alt+↓` / `↑` **utilisé en réel** (vendredi), jugé très pratique → **adopté**. Prochain raccourci : sur un besoin réel exprimé en séance.
+
+---
+
+### Révision éclair (3 items, indépendants)
+
+- **Prédire — event loop (N+5)** 🟢 : `1 3 6 4 5 2` juste du premier coup. **Cycle fermé.**
+- **Déboguer — Next.js** 🟢 : `"use client"` manquant (hooks + `onClick`) et `export default` manquant, trouvés tous les deux avec la raison. Formulation juste : un Client Component tourne aussi côté serveur (pré-affichage).
+- **Écrire — délégation** 🟢 : `instanceof HTMLButtonElement`, `getAttribute("data-verre-id")` complet, **cas général** (plus de valeur de test codée en dur). Reste : `?.` au lieu de `!` sur un `querySelector` de HTML écrit soi-même (garantie structurelle).
+
+### Rappel des chapitres 01 à 05 (demande de Frédéric)
+
+Donné en tableau par chapitre. Aucune question en retour.
+
+### Polices : `.variable` / `.className` / `@theme inline` — 🔴 bloqué, mis de côté à sa demande
+
+- Découvert dans `nextjs-atelier` : la page s'affichait en **Arial**, parce que la règle `body { font-family: Arial… }` du modèle (hors layer) gagnait sur Tailwind. Constat vérifié par Frédéric dans F12. Suppression de la ligne : donnée, non confirmée.
+- **Non compris** malgré cinq explications : d'où vient `.variable`, la différence avec `.className`, `@theme inline`, d'où sort `--font-sans`. Frédéric : « je n'arrive pas à visualiser le chemin ».
+- Ressources fournies (Vercel Academy, doc `next/font`, doc Tailwind « Theme variables ») : refusées, trop longues pour un seul point.
+- **À reprendre plus tard, uniquement par l'observation** : F12 sur `<html>` (la classe `__variable_…` et la variable `--font-geist-sans` dans Styles) → `<body>` → Computed `font-family`, avant / après. **Pas de nouvelle explication écrite.**
+
+### Exercice de navigation — terminé 🟢
+
+- Nav sortie dans `app/ui/NavDashboard.tsx` (`'use client'`, export nommé), **layout redevenu Server Component** 🟢.
+- Tableau `LINKS` hors du composant + `.map()` + `key` fait **dans la foulée sans qu'on le demande** 🟢.
+- Retouches faites : `<nav>` déplacé dans le composant (au lieu d'une `<section>` dans une `<nav>`) · `href` au lieu de `pathname` dans `LINKS`.
+
+### Réorganisation de `nextjs-atelier`
+
+- Renommage du dossier bloqué par **`EPERM`** (serveur `pnpm dev` actif et/ou OneDrive) → dossiers imbriqués par erreur, remis en place avec guidage. Pas de retour Git nécessaire (`NavDashboard.tsx` n'était pas commité : danger signalé avant toute commande).
+- **Alias `@/app/ui/…`** utilisé pour qu'un import ne casse plus quand on déplace un dossier 🟢.
+- Questions traitées : un layout s'applique à son dossier et aux sous-dossiers (d'où un dossier par exercice) 🟢 · des `<Link>` simples fonctionnent dans un Server Component, mais pas `usePathname` 🟢 · 🆕 **`metadata`** (`title`, `description` → `<head>`, Server Component uniquement, type `Metadata`) 🟡 lecture.
+- Accueil `app/page.tsx` écrit (Server Component, `<Link>` vers `/dashboard`). Remarques : `{"…"}` utile seulement avec une apostrophe · `ring-white` / `hover:bg-white/20` invisibles en mode clair.
+- **📌 Organisation finale non tranchée par Frédéric** : page qui regroupe les exercices, menu déroulant ou recherche sur l'accueil + bouton « home » discret. À improviser au fil des exercices. Remarque juste de Frédéric : l'atelier routé est déjà un exercice de routage, inutile d'en garder un dossier à part.
+- ⚠️ Dépôts dans `OneDrive\Bureau\` : source des blocages `EPERM` (et OneDrive synchronise `node_modules`). Déplacement hors OneDrive = **séance dédiée avec sauvegarde vérifiée**, jamais en marge d'une séance.
+
+---
+
+**Niveaux** : event loop 🟢 (cycle fermé) · `"use client"` / `export default` 🟢 · délégation 🟢 (cas général tenu) · `"use client"` le plus bas possible 🟢 (appliqué) · lien actif avec `.map()` 🟢 · alias `@/` 🟢 · `metadata` 🟡 · `next/font` `.variable` / `@theme inline` 🔴 non compris.
+
+**🆕 Notions ouvertes ce jour** : `metadata` / `Metadata` · `.variable` de `next/font` + `@theme inline` (vus, non compris) · erreur `EPERM` sous Windows.
+
+**✅ Dettes soldées** : aucune.
+
+**⚠️ Mes erreurs**
+- **Polices** : quatre explications de plus en plus denses (mécanisme, forme longue, tableaux de 7-8 lignes) sur un point secondaire. Ça a fait monter l'agacement jusqu'à « ça me soûle ». Erreur connue : sur une notion abstraite qui ne passe pas, ajouter du mécanisme empire la confusion. **Correctif** : au 2ᵉ échec, passer à l'observation dans F12, ou proposer de mettre le sujet de côté s'il ne bloque pas l'avancée. Un tableau demandé « synthétique » = 4 lignes maximum, un seul fil suivi.
+- Consigne de réorganisation lancée sans prévenir qu'un renommage de dossier se fait **serveur arrêté**.
+
+**🔄 Cycle de reprise** : notions Next.js 01-05 → N+2 ≈ S168 (déjà bien tenues en ouverture) · container queries → N+5 ≈ S168 · Provider et `memo` → recroiser une fois · `"use client"` placement → recroiser sur un autre composant.
+
+**🔄 Rotation** : **entrent** — `?.` vs `!` sur un `querySelector` de HTML versionné · `metadata` · un layout couvre son dossier et ses sous-dossiers. **Sort** — coder le cas général (tenu à froid). **Restent en priorité haute** — Provider · `memo` · `useReducer` à écrire.
+
+**⏭️ Prochaine étape — S168**
+1. Ouverture : énergie → révision éclair (container queries N+5, notions Next.js, une notion ancienne).
+2. Chapitre 06 (base de données) : compte Vercel (Hobby), choix et tarifs du fournisseur **à vérifier ensemble dans la doc**, question de la visibilité du déploiement.
+3. Polices **seulement si Frédéric le demande** : par l'observation F12, pas par l'explication.
+4. Hors séance : mise à jour de pnpm sur les deux PC · second PC (clone + `pnpm install --frozen-lockfile`) pour les deux projets · supprimer la ligne Arial de `globals.css` si ce n'est pas fait.
