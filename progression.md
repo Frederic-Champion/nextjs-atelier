@@ -249,3 +249,66 @@ Donné en tableau par chapitre. Aucune question en retour.
 2. Chapitre 06 (base de données) : compte Vercel (Hobby), choix et tarifs du fournisseur **à vérifier ensemble dans la doc**, question de la visibilité du déploiement.
 3. Polices **seulement si Frédéric le demande** : par l'observation F12, pas par l'explication.
 4. Hors séance : mise à jour de pnpm sur les deux PC · second PC (clone + `pnpm install --frozen-lockfile`) pour les deux projets · supprimer la ligne Arial de `globals.css` si ce n'est pas fait.
+
+## Session 168 — Révision + chapitre 06 (Vercel, base Neon, seed, requête) + mise en route du PC fixe
+
+**Durée** : ~1h50 (dimanche, 10h20-12h10) + ~15 min samedi soir (PC fixe). Énergie bonne. Arrêt volontaire, chapitre terminé.
+
+---
+
+### Samedi soir — mise en route du PC fixe
+
+- **pnpm installé avec `npx get-pnpm`**, la méthode « npm » recommandée sous Windows par la **doc pnpm (vérifiée à l'écran)**. Ma commande `npm install -g pnpm@…`, donnée de mémoire, était périmée.
+- `pnpm` introuvable au début : le terminal intégré garde l'ancien `PATH` → il faut fermer et rouvrir VS Code entièrement.
+- **Version 12.25.1** = celle du champ `packageManager` de `nextjs-atelier` → les deux PC sont alignés ✅. (`pnpm --v` n'existe pas : `-v` ou `--version`.)
+- `nextjs-atelier` cloné sur le fixe. Installation de `nextjs-dashboard` sur le fixe : **non confirmée**.
+
+### Révision éclair (3 items, indépendants)
+
+- **Prédire — container queries (N+5)** 🟢 : colonne / `gap-4` / `text-xl`, juste. **Cycle fermé.**
+- **Prédire — routes Next.js (N+2)** 🟢 / 🟡 : `/clients` sans `page.tsx` → rien ✅ · `route.ts` → données, pas une page ✅ · **layouts emboîtés** : réponse écrite « le layout de `app` » seulement (celui de `stock/` oublié). Frédéric affirme l'avoir compris → validé, à **recroiser une fois**.
+- **Prédire — closure** 🟢 : `1 2 1 3`, juste.
+
+### Chapitre 06 — base de données (doc du chapitre vérifiée sur nextjs.org)
+
+- **Vercel** : compte déjà créé avec GitHub (plan Hobby). Double authentification activée seul (extension d'authentification dans Chrome + **6 codes de secours** : rôle expliqué, à ranger hors de tout dépôt et de toute conversation). À vérifier plus tard : l'éditeur de l'extension, et une application sur téléphone plutôt qu'un code généré dans le même navigateur.
+- **Application GitHub de Vercel** limitée au seul dépôt `nextjs-dashboard` (dépôt **privé**) ✅.
+- **Premier déploiement public** (`….vercel.app`, données fictives, code privé) : **décision de Frédéric**, « commencer doucement à se rendre public ». Déploiement réussi en 33 s.
+- **Fournisseur** : rôle d'un fournisseur expliqué (il fait tourner PostgreSQL ; Vercel sert d'intermédiaire avec sa Marketplace). Neon et Supabase comparés sur leurs offres gratuites (**tarifs vérifiés aujourd'hui**). **Neon choisi pour le cours** (pas de pause après une semaine d'inactivité, héritier de Vercel Postgres — de mémoire). Supabase gardé pour un de ses propres projets. Idée posée : c'est **PostgreSQL et le SQL** qui comptent sur un CV, pas le fournisseur, et le choix se fait **par projet**.
+- Produits Vercel (Global Config, Blob) vs partenaires de la Marketplace : expliqués 🟢.
+- Réglages : région **Washington D.C. (iad1)** comme le cours · **Managed Better Auth désactivé** (le cours fait sa propre authentification) · Realtime désactivé · offre **Free** · base `nextjs-dashboard-db` · **préfixe `POSTGRES`** (confirmé ensuite par `process.env.POSTGRES_URL` dans le code) · Sensitive activé · environnement Development ajouté : **non confirmé**.
+- `.env` créé en **renommant** `.env.example` (comme le cours) → `git restore .env.example` fait. `git status` : `.env` absent ✅.
+- **Seed** : `Database seeded successfully` ✅ · **Requête `/query`** : montant `666` et nom du client ✅.
+- `app/seed/route.ts` **pas encore supprimé** (phrase du cours non repérée).
+
+### 🔴 Ressenti : « TRÈS abstrait »
+
+Le chapitre est vécu comme « choisir une base et comprendre Vercel ». Le code de `app/query/route.ts` (`postgres(...)`, requête SQL dans un template literal, `GET`, `Response.json`) n'est **pas compris**. Demande explicite : **réexplication en ouverture de la S169**.
+
+---
+
+**Niveaux** : container queries 🟢 (cycle fermé) · routes et `page.tsx` 🟢 · layouts emboîtés 🟡 (à recroiser) · closure 🟢 · rôle d'un fournisseur de base de données 🟢 compris · Vercel (déploiement, variables d'environnement) 🟡 · `.env` / `.env.example` / `.gitignore` 🟢 · route d'API `GET` + requête SQL 🔴 lecture non comprise.
+
+**🆕 Notions ouvertes ce jour** : Vercel (projet, déploiement de production, Storage, Marketplace, variables d'environnement par environnement) · Neon · seed (amorçage) · `postgres` + requête SQL en template literal · `export async function GET()` + `Response.json` · double authentification et codes de secours.
+
+**✅ Dettes soldées** : aucune.
+
+**⚠️ Mes erreurs**
+- **Recommandation de fournisseur en zigzag** (Neon → Supabase → Neon), sans avoir d'abord posé le critère décisif : c'est le projet du cours, pas le sien, donc la tranquillité compte plus que la cohérence avec la feuille de route. **Correctif** : poser le critère avant de recommander, puis recommander une seule fois.
+- **Installation de pnpm donnée de mémoire** (`npm install -g`) alors que la doc pnpm 12 recommande `npx get-pnpm`. Règle connue : une procédure d'installation se vérifie dans la doc avant d'être donnée.
+
+**🗑️ Instructions à mettre à jour**
+- §2 / §10 (rituel deux machines) : pour les projets Next.js, c'est `git pull` → `pnpm install --frozen-lockfile` → `pnpm dev` ; `npm ci` reste pour les projets Vite.
+- Règle S166 « mettre à jour pnpm avec `npm install -g pnpm@latest` » : à revoir. La doc pnpm 12 indique sa propre méthode d'installation et de mise à jour (rubrique « Updating pnpm ») → **vérifier dans la doc** avant la mise à jour sur les deux PC.
+- §4 Phase 1 (« Déploiement public et LinkedIn repoussés ») : **premier déploiement public fait** (S168, dashboard du cours).
+
+**🔄 Cycle de reprise** : container queries ✅ fermé · notions Next.js 01-05 → N+5 ≈ S171 · layouts emboîtés → recroiser · Provider et `memo` → recroiser une fois · route d'API `GET` → réexplication S169, puis rejouer.
+
+**🔄 Rotation** : **entrent** — layouts emboîtés (plusieurs `layout.tsx` sur un même chemin) · rôle de `.env` / `.env.example` / `.gitignore`. **Restent en priorité haute** — Provider · `memo` · `useReducer` à écrire.
+
+**⏭️ Prochaine étape — S169**
+1. Ouverture : énergie → **réexplication du chapitre 06** (le trajet : site sur Vercel → variable `POSTGRES_URL` → base Neon) **et de `app/query/route.ts` ligne par ligne**, en partant de `fetch` / `async` / `try`-`catch`.
+2. **`app/seed/route.ts`** : expliquer ce qu'il fait et pourquoi le supprimer (route publique déployée, inutile une fois la base remplie) → suppression + commit.
+3. Révision éclair (layouts emboîtés, une notion ancienne).
+4. Chapitre 07 (récupération des données).
+5. Hors séance : installer `nextjs-dashboard` sur le PC fixe (clone + `pnpm install --frozen-lockfile` + créer son `.env`, que Git ne transporte pas) · ranger les codes de secours Vercel · supprimer la ligne Arial de `globals.css` dans `nextjs-atelier` si ce n'est pas fait.
