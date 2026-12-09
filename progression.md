@@ -702,3 +702,67 @@ Le chapitre est vécu comme « choisir une base et comprendre Vercel ». Le code
 2. Révision éclair : `SELECT` / `WHERE` à prédire · une notion Next.js · un hook avancé ou une notion ancienne.
 3. Questions restantes sur le chapitre 07, puis chapitre 08.
 4. Hors séance : confirmer la 404 sur `….vercel.app/seed` · installer `nextjs-dashboard` sur le PC fixe (clone + `pnpm install --frozen-lockfile` + `.env`) · ranger les codes de secours Vercel · ligne Arial de `globals.css` dans `nextjs-atelier`.
+
+## Session 170 — Révision (SQL, Server Component, `useReducer`) + seed vérifié en ligne + doute et calendrier + chapitres 08 et 09
+
+**Durée** : ~2h. Énergie bonne. Arrêt volontaire.
+
+**🎹 Raccourci** : **`Alt+F12`** (Peek Definition) proposé. utilisé à continuer.
+
+---
+
+### Révision éclair (3 items, indépendants)
+
+- **Prédire — SQL `SELECT … WHERE`** 🟢 : `[{ nom: "Ultra", prix: 140 }, { nom: "Extra-fin", prix: 210 }]`, juste (lignes et colonnes). Doute sur la forme du résultat, levé : une ligne = un objet, clés = colonnes du `SELECT`.
+- **Déboguer — Server Component** 🟡 : `await` dans une fonction non `async`, trouvé **après un indice** (« concentré sur le SQL »). Idée hors sujet mais juste : faire compter la base avec `COUNT(*)` plutôt que `.length`.
+- **Écrire — `useReducer`** 🟢 : reducer, `useReducer`, `dispatch`, juste du premier coup (+ bouton « vider » ajouté seul). **Sort de la rotation (décision de Frédéric)**, à surveiller : il reviendra en contexte avec le SaaS.
+
+### Route seed — terminé ✅
+
+- Push oublié la veille (PC portable) → fait. Déploiement « Supprime la route seed » en **Ready / Production**. **404 confirmée** sur `nextjs-dashboard-virid-six-82.vercel.app/seed`.
+- Première vérification sur `localhost:3000/vercel.app/seed` (mon `….vercel.app` pris au pied de la lettre, voir mes erreurs).
+- Expliqué : adresse **Domains** (stable, toujours la dernière production, à partager) vs adresse **Deployment** (une version figée).
+
+### Doute et calendrier
+
+- Fatigue mentale et doute exprimés : marché difficile, peur de « faire tout ça pour rien ». Souhaite multiplier les projets dans le portfolio.
+- Ma recommandation : **un projet phare (le SaaS optique, vrai besoin, vrais utilisateurs potentiels) + 2 ou 3 projets existants bien présentés**, plutôt que plusieurs projets nouveaux · la visibilité (GitHub public, LinkedIn, réseau optique) peut commencer avant la fin.
+- **📌 Décision de Frédéric** : **séance dédiée au plan de candidature à la fin des chapitres d'apprentissage Next.js**, sous forme de brouillon de cap (« je commence à prospecter quand X est fait »), révisable ensuite.
+- Estimation recalculée en comptant les révisions (+15 à 20 %) : **~165 à 225h** → plutôt **mars 2027**. Le **20 avril** (objectif de prospection) tient.
+
+### Chapitre 08 — lu (statique / dynamique)
+
+- Questions traitées : **mise en cache** (copie prête gardée de côté ; image : verre de stock vs verre taillé sur ordonnance) · **cookies** (rangés dans le navigateur, **envoyés au serveur à chaque requête**, contrairement au `localStorage` ; base de la connexion) 🟢 compris.
+- Vérification 🟡 : a raisonné sur la fréquence de changement (catalogue → dynamique, fiche client → statique). Corrigé : **1. même page pour tous ? sinon → dynamique** · 2. ensuite, la fréquence décide de la durée en cache. Fiche client = dynamique (connexion + **données de santé**, jamais dans un cache partagé).
+
+### Chapitre 09 — lu (streaming)
+
+- 🔴 → 🟢 « Je recopie bêtement… je ne comprends pas le but réel de Suspense » → **but expliqué** (une page attend sa donnée la plus lente ; streaming = servir chaque plat dès qu'il est prêt).
+- **`<Suspense>` ≈ ErrorBoundary pour « pas encore prêt »** (rapprochement fait par Frédéric) 🟢 · **`loading.tsx`** = nom réservé, Suspense autour de `page.tsx` (forme longue donnée), couvre le dossier et ses sous-dossiers 🟢 · **groupe de routes `(overview)`** : les parenthèses sont la convention, dossier ignoré dans l'adresse, sert à limiter `loading.tsx` à l'accueil 🟢.
+- Vérification 🟡 → 🟢 : `<Suspense>` posé autour de `RevenueChart` ✅, mais **`await fetchRevenue()` laissé dans la page** (+ `>` manquant, `<loading />` en minuscule). Après un indice : **fetch déplacé dans `RevenueChart`**, plus de prop ✅. Règle retenue : **l'endroit du `await` décide de ce qui bloque**.
+- Délai artificiel de 3 s dans `fetchRevenue` : rôle compris (promesse + `setTimeout`). Conseil : le garder tant qu'il sert à observer, puis le supprimer dans un commit à part (non vérifié si le cours le demande). **Pas encore supprimé.**
+
+---
+
+**Niveaux** : `SELECT` / `WHERE` 🟢 · Server Component `async` 🟡 (règle sue, non déclenchée sous la nouveauté) · `useReducer` 🟢 (sorti de rotation) · Domains vs Deployment 🟢 · cache 🟢 compris · cookies vs `localStorage` 🟢 compris · statique / dynamique : critère « même page pour tous » 🟡 · Suspense / streaming 🟢 compris / 🟡 placement du `await` · `loading.tsx` 🟢 · groupe de routes 🟢.
+
+**🆕 Notions ouvertes ce jour** : mise en cache · cookies · rendu statique / dynamique · streaming · `<Suspense>` + `fallback` · squelettes · `loading.tsx` · groupes de routes `(dossier)` · composant `async` qui attend sa propre donnée.
+
+**✅ Dettes soldées** : aucune.
+
+**⚠️ Mes erreurs**
+- **`….vercel.app` donné comme adresse** sans dire de le remplacer par le vrai domaine → pris au pied de la lettre. C'est le deuxième espace réservé lu littéralement (après `<URL du dépôt>`). **Correctif** : donner la vraie valeur quand on peut la trouver, sinon écrire explicitement « remplace … par … » et dire où la trouver.
+
+**🗑️ Instructions à mettre à jour**
+- §3 : ajouter la séance « plan de candidature » à la fin des chapitres Next.js, et la recommandation « un projet phare + projets existants » (à trancher dans cette séance).
+
+**🔄 Cycle de reprise** : `SELECT` / `WHERE` rejoué 🟢 → N+5 · statique / dynamique → N+2 ≈ S172 · Suspense + placement du `await` → N+2 ≈ S172 · notions Next.js 01-05 → N+5 ≈ S171 · Provider → recroiser une fois.
+
+**🔄 Rotation** : **entrent** — où placer le `await` (Suspense) · `loading.tsx` + groupe de routes · statique / dynamique (« même page pour tous ? ») · cookies vs `localStorage` · Server Component `async`. **Sort** — `useReducer` (décision de Frédéric). **Restent en priorité haute** — Provider (fabrique, ne lit pas) · `memo` (entretien, tenu à froid).
+
+**⏭️ Prochaine étape — S171**
+1. Ouverture : énergie → révision éclair (placement du `await` / Suspense · statique ou dynamique · une notion Next.js 01-05 ou ancienne).
+2. Chapitre 10 : lecture, questions notées, reprise ensemble.
+3. Supprimer le délai artificiel de 3 s quand il ne sert plus (commit à part).
+4. Hors séance : installer `nextjs-dashboard` sur le PC fixe (clone + `pnpm install --frozen-lockfile` + `.env`) · ranger les codes de secours Vercel · ligne Arial de `globals.css` dans `nextjs-atelier`.
+5. À la fin des chapitres Next.js : **séance plan de candidature**.
