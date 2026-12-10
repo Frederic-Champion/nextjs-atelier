@@ -1,4 +1,9 @@
+import { NavDashboard } from "../ui/NavDashboard";
 
 export default function Page() {
-return <div>{"Ici c'est une page d'accueil"} </div>
+  return (
+    <div>
+      <NavDashboard />
+    </div>
+  );
 }

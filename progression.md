@@ -766,3 +766,62 @@ Le chapitre est vécu comme « choisir une base et comprendre Vercel ». Le code
 3. Supprimer le délai artificiel de 3 s quand il ne sert plus (commit à part).
 4. Hors séance : installer `nextjs-dashboard` sur le PC fixe (clone + `pnpm install --frozen-lockfile` + `.env`) · ranger les codes de secours Vercel · ligne Arial de `globals.css` dans `nextjs-atelier`.
 5. À la fin des chapitres Next.js : **séance plan de candidature**.
+
+## Session 171 — Révision (Suspense, statique / dynamique, Provider) + chapitre 10 (recherche, pagination) + réorganisation de `nextjs-atelier`
+
+**Durée** : ~3. Énergie bonne. Arrêt volontaire.
+
+**🎹 Raccourci** : `Alt+F12` (Peek Definition) **utilisé une fois, jugé pratique** → à poursuivre.
+
+**Délai artificiel de 3 s** (`fetchRevenue`) : pas supprimé, **décision de Frédéric** : attendre de voir si le cours le demande.
+
+---
+
+### Révision éclair (3 items, indépendants)
+
+- **Prédire — Suspense** 🟢 : un seul `<Suspense>` attend **tous** ses enfants (cartes cachées jusqu'à 3 s) → deux `<Suspense>`, juste. Oubli mineur : le `<h1>` hors Suspense est visible dès 0 s.
+- **Prédire — statique / dynamique** 🟢 : 3/3, avec le bon critère (seule `mon-compte` dépend de qui visite).
+- **Déboguer — Provider qui lit son propre Context** 🟢 : diagnostic juste, et réponse juste (valeur tirée d'un state, d'une prop ou d'une constante), malgré une question mal posée de ma part (voir mes erreurs). **Recroisement fait.**
+
+### Chapitre 10 — recherche et pagination (lu et recopié dans `nextjs-dashboard`)
+
+- **Constat de Frédéric** : « je comprends en lisant, mais je me sens incapable de reproduire seul ». Beaucoup de nouveautés d'un coup → **compris, pas instinctif**. Décision : **4 exercices de pratique avant d'avancer**.
+- Questions traitées :
+  - Avantages des paramètres d'URL (favori, partage, F5, lecture côté serveur) 🟢 · Next.js = composants fonctions + hooks côté client (il croyait aux composants classes) 🟢.
+  - `useParams` (chemin) vs `useSearchParams` (après le `?`) · `?` / `&` / `clé=valeur` 🟢 · `useRouter` + `replace` ≈ `useNavigate` + `replace: true` 🟢.
+  - **`URLSearchParams`** : classe native du navigateur, `new` comme pour `Livre` / `Date` / `Map`, constructeur (texte, objet, copie), `set` / `get` / `delete` / `toString` 🟢 compris · prédiction `toString` juste 🟢.
+  - **Pourquoi `new URLSearchParams(searchParams)` et pas `{ ...searchParams }`** : objet en lecture seule, le spread ne copie pas un objet de classe → **observé en console** (`{}` vs `page=1`) 🟢 compris, « maintenant faut s'en souvenir » → rotation.
+  - « Sans recharger la page » (pas de F5) 🟢 · `key` sur `<Suspense>` (remonte → squelette) 🟢 · `useDebouncedCallback` (paquet `use-debounce`) vs débounce fait main 🟢.
+  - **`props.searchParams`** : type en forme longue (`Promise<{ query?: string; page?: string }>`) 🟢 · « d'où vient-il ? » → **contrat du framework**, comme `e`, `prev`, `children` 🟢 · **deux portes d'entrée** (prop `searchParams` sur `page.tsx` seulement, transmise en props aux enfants / `useSearchParams` côté client) 🟡, deux explications nécessaires, la seconde en suivant une valeur · forme : **objet simple** côté serveur (`.query`, `undefined`) vs **objet de classe** côté client (`.get()`, `null`) 🟢.
+  - `export default` : le nom est choisi par l'importateur (`Table` = `InvoicesTable`) 🟢, vu en théorie mais jamais sur un cas réel.
+  - Deux `.map()` dans `table.tsx` = cartes sur mobile / `<table>` sur ordinateur, l'un caché par le CSS 🟢.
+
+### `nextjs-atelier` — préparation des exercices et réorganisation
+
+- **Règle rappelée par Frédéric** : un dossier d'exercice porte **le nom des notions travaillées** (comme `exercice-usereducer-usecontext`). `exercice-recherche`, que j'avais proposé, était trop vague.
+- 4 dossiers créés, **un par étape** : `exercice-searchparams-serveur` · `exercice-usesearchparams-userouter` · `exercice-usedebouncedcallback` · `exercice-pagination-searchparams` (chacun avec un `page.tsx` minimal).
+- **Réorganisé par Frédéric le soir même** (« ça me démangeait ») : `app/page.tsx` = **sommaire cliquable** · exercices dans un **groupe de routes `(exercices)/`** avec un `layout.tsx` (lien « Accueil » + `{children}`) **sans `page.tsx`** 🟢. Réemploi du chapitre 09, rappel des chapitres 01-05. Tout fonctionne.
+- **Exercice 1** (squelette + un trou : ternaire + `.filter()`) : squelette donné, **pas commencé**.
+
+---
+
+**Niveaux** : Suspense (un ou plusieurs) 🟢 · statique / dynamique 🟢 · Provider fabrique / ne lit pas 🟢 · paramètres d'URL 🟢 compris · `URLSearchParams` 🟢 compris · copie d'un objet de classe 🟢 compris (observation) · `searchParams` serveur vs `useSearchParams` client 🟡 · `useRouter` / `replace` 🟢 compris · débounce 🟢 compris · `key` sur Suspense 🟢 · groupe de routes 🟢 (appliqué seul) · **chapitre 10 dans son ensemble : compris en lecture, non reproductible seul** 🟡.
+
+**🆕 Notions ouvertes ce jour** : paramètres de recherche d'URL · `useSearchParams` · `URLSearchParams` (`new`, `set`, `get`, `delete`, `toString`) · `useRouter` + `replace` · `usePathname` en navigation · prop `searchParams` de `page.tsx` (promesse) · `useDebouncedCallback` (`use-debounce`) · `key` sur `<Suspense>` · pagination.
+
+**✅ Dettes soldées** : aucune.
+
+**⚠️ Mes erreurs**
+
+**🗑️ Instructions à mettre à jour**
+- §5 : organisation de `nextjs-atelier` = **sommaire sur l'accueil + groupe de routes `(exercices)/` avec un layout « Accueil »** · nommage des dossiers d'exercice d'après **les notions travaillées**, un dossier par étape.
+
+**🔄 Cycle de reprise** : Suspense / placement du `await` 🟢 → N+5 · statique / dynamique 🟢 → N+5 · Provider ✅ recroisé · **notions du chapitre 10 → les 4 exercices en S172** · notions Next.js 01-05 (N+5 prévu S171, non joué) → S172 ou S173.
+
+**🔄 Rotation** : **entrent** — un objet de classe se copie avec `new X(original)`, pas avec le spread · `searchParams` serveur (objet simple, `.query`) vs `useSearchParams` client (`.get()`) · `useParams` (chemin) vs `useSearchParams` (`?` / `&`) · `export default` = nom choisi par l'importateur. **Provider** : passe de priorité haute à **moyenne** (tenu). **Reste en entretien** — `memo`.
+
+**⏭️ Prochaine étape — S172**
+1. Ouverture : énergie → révision éclair courte.
+2. **Les 4 exercices du chapitre 10, avant d'avancer** (décision de Frédéric) : 1. `searchParams` côté serveur (squelette déjà donné) · 2. `useSearchParams` + `URLSearchParams` + `useRouter` / `replace` · 3. `useDebouncedCallback` · 4. pagination. Mode guidé (squelette + un trou).
+3. Ensuite seulement : chapitre 11.
+4. Hors séance : commit de la réorganisation de `nextjs-atelier` · installer `nextjs-dashboard` sur le PC fixe (clone + `pnpm install --frozen-lockfile` + `.env`) · ranger les codes de secours Vercel · ligne Arial de `globals.css`.
