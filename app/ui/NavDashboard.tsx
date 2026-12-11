@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { nom: "Accueil", href: "/dashboard" },
+  { nom: "Brouillon", href: "/brouillon" },
   { nom: "exercice-searchparams-serveur", href: "/exercice-searchparams-serveur" },
   { nom: "exercice-usesearchparams-userouter", href: "/exercice-usesearchparams-userouter" },
   { nom: "exercice-usedebouncedcallback", href: "/exercice-usedebouncedcallback" },

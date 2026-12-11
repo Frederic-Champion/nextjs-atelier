@@ -825,3 +825,71 @@ Le chapitre est vécu comme « choisir une base et comprendre Vercel ». Le code
 2. **Les 4 exercices du chapitre 10, avant d'avancer** (décision de Frédéric) : 1. `searchParams` côté serveur (squelette déjà donné) · 2. `useSearchParams` + `URLSearchParams` + `useRouter` / `replace` · 3. `useDebouncedCallback` · 4. pagination. Mode guidé (squelette + un trou).
 3. Ensuite seulement : chapitre 11.
 4. Hors séance : commit de la réorganisation de `nextjs-atelier` · installer `nextjs-dashboard` sur le PC fixe (clone + `pnpm install --frozen-lockfile` + `.env`) · ranger les codes de secours Vercel · ligne Arial de `globals.css`.
+
+## Session 172 — Révision + exercices 1 et 2 du chapitre 10 + Cache Components désactivé dans `nextjs-atelier`
+
+**Durée** : ~2h15 (vendredi, en plusieurs fois entre 13h et 22h50). Énergie bonne annoncée, journée de travail chargée. Arrêt volontaire.
+
+**🎹 Raccourci** : non abordé (`Alt+F12` toujours à poursuivre).
+
+---
+
+### Révision éclair (3 items, indépendants)
+
+- **Déboguer — layout `"use client"` + `metadata`** 🔴 : bug non trouvé. Cause : `metadata` vu une seule fois en lecture (voir mes erreurs). Mini-cours donné : `metadata` → `<head>`, exige un Server Component → sortir la nav dans un composant client (même geste que `NavDashboard`). Remarques justes mais hors sujet (`.map()`, `cn()`).
+- **Prédire — `Object.assign` / `structuredClone`** 🟢 : `vert vert bleu`, juste (coup d'œil MDN pour `Object.assign`).
+- **Écrire — `useCallback` pour un enfant `memo`** 🟢 : `useCallback(() => setQuantite(0), [])`, juste du premier coup, `[]` justifié (setter stable).
+
+### `nextjs-atelier` — organisation
+
+- Page `brouillon` créée · styles de base des boutons dans `@layer base` (bon étage) · ligne Arial supprimée de `globals.css` ✅.
+
+### Exercice 1 — `searchParams` côté serveur
+
+- Trou mal placé (ternaire + `.filter()`, déjà connus ; la notion du chapitre était donnée) → fait tel quel. Frédéric : « exercice pas très utile ».
+- **Cours par l'observation à sa demande** : `console.log` de `searchParams` selon l'URL (absent → `{}` / `undefined`, `?query=` → `''`, tout arrive en chaîne, `%20` décodé, ordre indifférent, clé répétée → tableau, de mémoire). Logs du serveur lisibles dans le terminal **et** dans la console du navigateur (marqués « Prefetch »).
+- `Promise<{ query?: string }>` : lien causal inversé au départ (« c'est parce que la fonction est `async` ? ») → c'est Next.js qui fournit une promesse, d'où `async` / `await` · `Promise<T>` = générique · nom de la clé (`query`) **libre**, identique à trois endroits (`set`, type, lecture) 🟢 compris.
+
+### Cache Components — bloqué, compris, désactivé
+
+- Erreurs successives : `blocking-prerender-runtime` · `sync-dynamic-apis` (causée par mon `console.log` de la promesse) · `instant-shell-url-data`.
+- `loading.tsx` proposé → fichier nommé **`laoding.tsx`** (ignoré sans erreur) · `<Suspense>` posé **dans le `return` de la page qui fait le `await`** 🟡 (règle « l'endroit du `await` décide de ce qui bloque » non déclenchée) · `loading.tsx` remonté dans `(exercice)/` (idée de Frédéric, juste).
+- « Explique-moi le problème avant d'enlever quoi que ce soit » → image (monture sortie du stock d'avance / verres taillés sur ordonnance : Suspense = où commence l'attente) 🟢 compris.
+- **Décision** : `cacheComponents: false` + `partialPrefetching: false` (le second exige le premier, erreur au démarrage) → l'atelier se comporte comme le cours. `ERR_CONNECTION_REFUSED` = serveur arrêté 🟢.
+- `loading.tsx` « automatique » : croyait ne pas l'avoir vu (vu au chapitre 09) · `loading.tsx` / `error.tsx` = Suspense / ErrorBoundary posés par Next.js 🟢 compris.
+
+### Fichiers réservés de Next.js (doc « File-system conventions » vérifiée)
+
+- Liste donnée et triée (pratiqués / à venir dans le cours / rares) · nom mal orthographié = fichier ignoré sans erreur 🟢.
+- **Codes HTTP** (200 / 404 / 500) : « je ne sais pas ce que représente une 404 » → expliqué 🟢 compris.
+
+### Exercice 2 — `useSearchParams` + `URLSearchParams` + `useRouter` / `replace`
+
+- `const params = new URLSearchParams(searchParams);` **juste de mémoire**, raison juste (objet de classe en lecture seule → copie modifiable). Vocabulaire : « objet prototype » → **instance** 🟡.
+- 4 tests ✅ (filtre dans l'URL, F5, champ vidé, Retour qui saute les frappes grâce à `replace`).
+
+---
+
+**Niveaux** : `metadata` 🔴 (lecture seule, non pratiqué) · `"use client"` le plus bas possible 🟢 · copie superficielle / profonde 🟢 · `useCallback` + `memo` 🟢 · `searchParams` serveur 🟢 (observé) · `Promise<T>` + nom de clé libre 🟢 compris · placement du `<Suspense>` au-dessus du `await` 🟡 (rechute) · Cache Components 🟢 compris (concept) · fichiers réservés 🟢 · codes HTTP 🟢 compris · `new URLSearchParams(searchParams)` 🟢 · `useRouter` / `replace` 🟢.
+
+**🆕 Notions ouvertes ce jour** : Cache Components (concept, désactivé) · `partialPrefetching` · conventions de fichiers Next.js (liste) · codes HTTP 200 / 404 / 500 · `Promise<T>` en type de prop.
+
+**✅ Dettes soldées** : aucune.
+
+**⚠️ Mes erreurs**
+- **`metadata` mis au cœur d'un item de débogage** alors qu'il n'avait été vu qu'en lecture (§9, erreur n°1).
+- **Trou de l'exercice 1 sur des notions connues**, la notion du chapitre donnée toute faite. Puis proposition de « réécrire » des lignes qu'il avait déjà sous les yeux. **Correctif** : le trou porte sur la notion nouvelle de l'exercice.
+- **`console.log` de la promesse donné dans le cours** : il a provoqué une erreur supplémentaire.
+- **`loading.tsx` présenté comme la solution** avant d'avoir identifié la cause (Cache Components). **Correctif** : vérifier la config du projet (`next.config.ts`) dès la première erreur inattendue d'un projet neuf.
+
+**🗑️ Instructions à mettre à jour**
+- §5 : `nextjs-atelier` → **Cache Components désactivé** (`cacheComponents: false`, `partialPrefetching: false`), pour se comporter comme le cours · un `loading.tsx` dans le groupe `(exercice)/`.
+
+**🔄 Cycle de reprise** : `searchParams` côté serveur → page blanche sur d'autres données (`?traitement=`) en révision, N+2 ≈ S174 · `new URLSearchParams` + `replace` → N+2 ≈ S174 · `metadata` → recroiser après pratique · placement du `<Suspense>` → recroiser.
+
+**🔄 Rotation** : **entrent** — `metadata` exige un Server Component · `<Suspense>` **au-dessus** du composant qui fait le `await` · `Promise<T>` (qui fournit la promesse, pourquoi `async`) · un fichier réservé mal orthographié est ignoré sans erreur · codes HTTP 200 / 404 / 500. **Restent** — copie d'un objet de classe (`new X(original)`) · `searchParams` serveur vs `useSearchParams` client · `memo` / `useCallback` (tenus, entretien).
+
+**⏭️ Prochaine étape — S173**
+1. Ouverture : énergie → révision éclair courte (dont `metadata` ou Suspense, sur un autre code).
+2. **Exercice 3** (`useDebouncedCallback`) puis **exercice 4** (pagination), dans `nextjs-atelier`.
+3. Ensuite : chapitre 11.

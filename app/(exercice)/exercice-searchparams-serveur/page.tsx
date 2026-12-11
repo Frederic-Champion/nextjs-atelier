@@ -5,16 +5,13 @@ const MONTURES = [
   { id: 4, nom: "Lindberg Air", marque: "Lindberg" },
 ];
 
-export default async function ExerciceSearchparamsServeur(props: {
-  searchParams?: Promise<{ query?: string }>;
-}) {
+export default async function ExerciceSearchparamsServeur(props: { searchParams?: Promise<{ query?: string }> }) {
   const searchParams = await props.searchParams;
+  console.log("1. objet :", searchParams);
+  console.log("2. query :", searchParams?.query);
   const query = searchParams?.query ?? "";
 
-  // 🕳️ TROU : une seule ligne.
-  // Si query est vide → toutes les montures.
-  // Sinon → seulement celles dont la marque est égale à query.
-  const visibles = /* … */;
+  const visibles = query === "" ? MONTURES : MONTURES.filter((m) => m.marque === query);
 
   return (
     <main className="p-8">
