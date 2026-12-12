@@ -1,4 +1,4 @@
-import { Recherche } from "./recherche";
+import { Exercice } from "./useDebouncedCallback";
 
 const MONTURES = [
   { id: 1, nom: "Wayfarer", marque: "Ray-Ban" },
@@ -7,7 +7,7 @@ const MONTURES = [
   { id: 4, nom: "Lindberg Air", marque: "Lindberg" },
 ];
 
-export default async function ExerciceUsesearchparamsUserouter(props: {
+export default async function ExerciceUsesearchparamsUserouterDebounce(props: {
   searchParams?: Promise<{ query?: string }>;
 }) {
   const searchParams = await props.searchParams;
@@ -16,7 +16,7 @@ export default async function ExerciceUsesearchparamsUserouter(props: {
 
   return (
     <main className="p-8">
-      <Recherche />
+      <Exercice />
       <ul className="mt-4">
         {visibles.map((m) => (
           <li key={m.id}>

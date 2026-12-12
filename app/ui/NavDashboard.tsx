@@ -8,8 +8,7 @@ const LINKS = [
   { nom: "Accueil", href: "/dashboard" },
   { nom: "Brouillon", href: "/brouillon" },
   { nom: "exercice-searchparams-serveur", href: "/exercice-searchparams-serveur" },
-  { nom: "exercice-usesearchparams-userouter", href: "/exercice-usesearchparams-userouter" },
-  { nom: "exercice-usedebouncedcallback", href: "/exercice-usedebouncedcallback" },
+  { nom: "exercice-usesearchparams-userouter-debounce", href: "/exercice-usesearchparams-userouter-debounce" },
   { nom: "exercice-pagination-searchparams", href: "/exercice-pagination-searchparams" },
 ];
 
