@@ -4,7 +4,7 @@
 
 > ⚖️ **Temporalité** : le §7 des instructions porte la carte de niveau par domaine, **datée S163**. Ce journal ne la redouble pas — il la **corrige au fil des séances**. En cas de divergence, **la source la plus récente fait foi** : une entrée de session postérieure prime sur le §7, sans qu'il soit nécessaire de réécrire les instructions.
 
-> **Documents de référence** — `Archive-progression-Phase2-quat.md` (S137→S163) · `Archive-progression-Phase2-ter.md` (S94→S141) · `Archive-progression-Phase2-bis.md` (S60→S93) · `Archive-progression-Phase2.md` (S36→S59) · `Archive-progression-Phase1.md` (S1→S35) · `dettes-apprentissage.md` (registre, actualisé S163) · `audit-exercices-types.md` (actualisé S163 ; partie A vérifiée, partie B non sourcée) · `Projets_realises.md` (à jour S163) · `revision.md` (mesures fin Phase 1).
+> **Documents de référence** — `Archive-progression-Phase2-quat.md` (S137→S163) · `Archive-progression-Phase2-ter.md` (S94→S141) · `Archive-progression-Phase2-bis.md` (S60→S93) · `Archive-progression-Phase2.md` (S36→S59) · `Archive-progression-Phase1.md` (S1→S35) · `dettes-apprentissage.md` (registre, actualisé S163) · `audit-exercices-types.md` (actualisé S163 ; partie A vérifiée, partie B non sourcée) · `Projets_realises.md` (à jour S163) · `revision.md` (mesures fin Phase 1). `revision-roadmap-S174.md` (ordre de la Phase 2 révisé, ajouter à la session 174) ·
 > Les archives sont consultables directement : pour tout détail sur une séance ou une notion antérieure à la S162, aller les lire plutôt que reconstruire de mémoire.
 > *Compte d'heures : ~414h au 04/11 (S141) + ~59h calculées sur les durées notées de S142 à S163.*
 > 📌 **Exception de chapitre : 2 séances gardées** (au lieu de 5).
@@ -896,7 +896,7 @@ Le chapitre est vécu comme « choisir une base et comprendre Vercel ». Le code
 
 ## Session 173 — Révision + exercices 3 (débounce) et 4 (pagination) du chapitre 10 : chapitre 10 terminé
 
-**Durée** : ~1h30. Énergie bonne. Arrêt volontaire sur un bloc terminé.
+**Durée** : ~1h30 (Samedi). Énergie bonne. Arrêt volontaire sur un bloc terminé.
 
 **🎹 Raccourci** : non abordé.
 
@@ -951,3 +951,70 @@ Le chapitre est vécu comme « choisir une base et comprendre Vercel ». Le code
 1. Ouverture : énergie → révision éclair (page blanche `searchParams` sur d'autres données · un hook avancé · une notion ancienne).
 2. **Chapitre 11** : lecture, questions notées, reprise ensemble, puis application dans `nextjs-dashboard`.
 3. Hors séance : mise à jour de pnpm sur les deux PC (méthode de la doc « Updating pnpm », à vérifier) · commit de `nextjs-atelier` (exercices + `next.config.ts`).
+
+## Session 174 — Révision + bug `.env` (PC fixe) + chapitre 11 (mutations) + révision de la roadmap + exercices 1 et 2
+
+**Durée** : ~5h20 (dimanche, 10h20-17h05 avec pause repas, dont ~20 min de refonte de la roadmap). Énergie bonne. Arrêt volontaire.
+
+**🎹 Raccourci** : non abordé (`Alt+F12` toujours à poursuivre).
+
+---
+
+### Révision éclair (3 items, indépendants)
+
+- **Écrire — `searchParams` côté serveur (`?traitement=`)** 🟢 : juste après reformulation de la consigne (voir mes erreurs). Ternaire + `.filter()` + `?.` cohérent avec la prop optionnelle. Retouche : `<li>` dans une `<div>` → `<ul>`.
+- **Prédire — `memo` + `useMemo`** 🟢 : a. rien · b. `Etiquette Ultra`, raisons justes.
+- **Prédire — `var` / `let` + `setTimeout`** 🟢 : valeurs justes (ordre : les trois `var 3` avant `let 0 1 2`). **4ᵉ fois la même question → sort définitivement de la rotation (demande de Frédéric).**
+
+### Bug — PC fixe : `.env` absent
+
+- `nextjs-dashboard` lancé sur le PC fixe → `AggregateError` dans `fetchCustomers` (« Failed to fetch all customers »). Cause : `.env` non transporté par Git → `POSTGRES_URL` à `undefined`.
+- Corrigé seul en recréant `.env` à partir des variables de Vercel (Storage → Neon) ✅. **`nextjs-dashboard` installé et fonctionnel sur le PC fixe.**
+- Demande de Frédéric : comprendre, pas exécuter. Expliqué : `.env` → lu au démarrage de `pnpm dev` → `process.env` → `postgres(...)` 🟢 compris · secrets en entreprise (source officielle : hébergeur, gestionnaire de secrets, base de dev) 🟢 · **méthode de diagnostic seul** : où ça casse → de quoi la ligne a besoin → ce qui a changé → vérifier par `console.log` → chercher le message exact 🟢 compris (« si l'IA ne fonctionnait plus »). Première erreur dans le temps = cause, les suivantes = conséquences ; pas de sens de lecture fixe.
+- Erreur `baseUrl` dans `tsconfig.json` sur le fixe (« Use Workspace Version ») : **non confirmée**.
+
+### Chapitre 11 — mutations (lu, recopié dans `nextjs-dashboard`)
+
+- 🔴 **Ressenti** : « je ne comprends quasiment rien », « quel enfer ». Cause identifiée : six nouveautés d'un coup, **toutes back-end** (action serveur, `action` du formulaire, Zod, `INSERT`, cache, `redirect`), sans socle HTTP / SQL. Puis sentiment de « ne pas être à sa place » face à « un métier d'ingénieurs » → discussion → **révision de la roadmap** (document séparé).
+- Questions traitées :
+  - `console.log` d'une action serveur → **terminal** 🟢 · action serveur (image du tube comptoir → atelier) 🟡 compris · `'use server'` = directive **React**, mise en œuvre par un framework (rien dans un projet Vite) 🟢 · `<form action={fn}>` (attribut HTML natif étendu par React 19, `FormData` automatique, `name` des champs) 🟢 compris.
+  - Index de `.map()` (séparateur du fil d'Ariane, de mémoire) 🟢 lecture · `Breadcrumbs` = fil d'Ariane, tableau + `.map()` + `active` 🟢.
+  - Zod (vérifie à l'exécution les données qui entrent ; TS vérifie le code) 🟢 compris, **lecture seule** · `new Date().toISOString().split('T')[0]` 🟡 → rotation.
+  - `postgres()` / `sql` (une connexion, `await`, tableau d'objets) 🟡 · `INSERT INTO … VALUES` **par position** 🟢 (trouvé seul) · forme longue `invoices.push({…})` + chemin d'une valeur (`"120"` → 120 → 12000 → base) 🟢 · tagged template avec variables = valeurs envoyées à part (injection SQL) 🟡 compris.
+  - `revalidatePath` (copie périmée jetée) 🟡 compris · `redirect` (pas un hook, côté serveur, arrête la fonction) 🟢.
+  - `[id]` ↔ `:id` de React Router 🟢 · `edit` = nom libre 🟢 · `id` généré par la base (`DEFAULT`, de mémoire) 🟢 · `bind(null, invoice.id)` (forme longue en flèche) 🟡 lecture · `EditInvoiceForm` = nouvelle page via `<Link>` + `[id]` 🟢 · `'use client'` sans hook : **non vérifié dans le fichier**.
+- Rappel GET / POST donné (demande de Frédéric : « ça date »).
+
+### Exercices du chapitre 11 (`nextjs-atelier`)
+
+- **Exercice 1 — action serveur + `FormData`** 🟢 : prédiction juste (terminal, `'use server'` fixe le lieu d'exécution même importée). Étape 2 : `Number(prix)` **trouvé seul**. Piège signalé : champ vide → `Number("")` = `0` (→ Zod plus tard). Tests 1-3 : non confirmés explicitement.
+- **Exercice 2 — segment dynamique `[id]` + `params`** 🟡 → 🟢 : prédiction juste (clé = nom entre crochets). Deux erreurs : `props` typé comme une promesse (au lieu de `props.params`), puis `searchParams` au lieu de `params`. Débloqué en partant de son code du matin (même forme, un mot changé). « Ça ressemble à `searchParams` mais ce n'est pas pareil. »
+- **Exercice 3 (`bind`)** : à faire.
+
+---
+
+**Niveaux** : `searchParams` serveur 🟢 · `memo` + `useMemo` 🟢 · `.env` / `process.env` 🟢 compris · méthode de diagnostic 🟢 compris · action serveur 🟡 · `<form action>` 🟢 compris · `'use server'` 🟢 · `INSERT … VALUES` 🟢 lecture · tagged template / injection 🟡 · `revalidatePath` 🟡 · `redirect` 🟢 · `bind` 🟡 lecture · `params` vs `searchParams` 🟡 (écrit avec deux indices) · Zod 🔵 lecture · dates natives 🟡 · **chapitre 11 : compris en lecture avec aide, non reproductible seul** 🔴.
+
+**🆕 Notions ouvertes ce jour** : actions serveur · `'use server'` · `<form action={fn}>` · `INSERT INTO … VALUES` · `revalidatePath` · `redirect` · segment dynamique `[id]` + prop `params` · `bind` sur une action serveur · Zod (de nom) · `DEFAULT` en SQL · gestion des secrets en entreprise.
+
+**✅ Dettes soldées** : installation de `nextjs-dashboard` sur le PC fixe. **Chapitre 11 terminé** (lecture + 2 exercices sur 3).
+
+**⚠️ Mes erreurs**
+- **Consigne de l'item 1 encore floue** (« nouvelle page » au lieu du fichier existant, pas d'étapes). Reformulée en étapes numérotées → débloqué. Correctif connu : livrable = fichier précis · étapes · tests.
+- **Question `var` / `let` reposée une 4ᵉ fois à l'identique** : viole la règle « jamais la même question ». Correctif : vérifier dans les archives qu'un item n'a pas déjà été posé sous cette forme.
+- **Prérequis back-end non anticipés** avant les chapitres 06-11 : le manque de socle HTTP / SQL aurait dû être signalé plus tôt.
+
+**📌 Décisions de Frédéric** : roadmap révisée (document « Révision de la roadmap — S174 ») · révision des chapitres 1 à 11 mardi avant les fondations back-end.
+
+**🔄 Cycle de reprise** : notions des chapitres 01-11 → **mardi** (révision dédiée) · `params` vs `searchParams` → recroiser · action serveur → exercice 3 puis N+2 · Suspense / statique-dynamique → N+5.
+
+**🔄 Rotation** : **entrent** — dates (chaîne `toISOString().split('T')[0]` à décomposer, mois à 0, `getDate` / `getDay`, UTC, `parseISO` + `format`) · GET / POST + `fetch` POST à écrire · `params` (segment) vs `searchParams` (`?`) · action serveur (`'use server'`, où s'exécute le code) · `Number("")` = `0`. **Sort définitivement** — `var` / `let` + boucle. **Restent** — Provider (moyenne) · `memo` / `useCallback` (entretien).
+
+**🗑️ Instructions à mettre à jour** : voir le document « Révision de la roadmap — S174 » (§3, §4, §5) · §2 / §10 : sur chaque machine, `.env` à créer à la main depuis Vercel (Git ne le transporte pas).
+
+**🧭 Ordre de la Phase 2 révisé (S174)** : prime sur l'en-tête et sur le §4 des instructions. Ordre complet et raisons : `revision-roadmap-S174.md`.
+**⏭️ Prochaine étape — mardi (peut-être 1h, le midi)**
+1. Révision des notions des chapitres 01 à 11 (exercices courts, priorité : `params` / `searchParams`, action serveur, Server / Client Component, Suspense).
+2. Exercice 3 (`bind`) si le temps le permet.
+3. Ensuite : **bloc fondations back-end** (HTTP, puis SQL), nouvelle conversation.
+4. Hors séance : « Use Workspace Version » de TypeScript sur le PC fixe · mise à jour de pnpm (méthode de la doc).

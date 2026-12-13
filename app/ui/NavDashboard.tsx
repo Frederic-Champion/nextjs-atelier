@@ -10,6 +10,8 @@ const LINKS = [
   { nom: "exercice-searchparams-serveur", href: "/exercice-searchparams-serveur" },
   { nom: "exercice-usesearchparams-userouter-debounce", href: "/exercice-usesearchparams-userouter-debounce" },
   { nom: "exercice-pagination-searchparams", href: "/exercice-pagination-searchparams" },
+  { nom: "exercice-action-serveur-formdata", href: "/exercice-action-serveur-formdata" },
+  { nom: "exercice-segment-dynamique-params", href: "/exercice-segment-dynamique-params" },
 ];
 
 export function NavDashboard() {

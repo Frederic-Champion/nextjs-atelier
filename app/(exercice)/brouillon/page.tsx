@@ -1,25 +1,21 @@
-'use client'
+const VERRES = [
+  { nom: "Ultra", traitement: "antireflet" },
+  { nom: "Extra-fin", traitement: "lumiere-bleue" },
+  { nom: "Confort", traitement: "antireflet" },
+];
 
-import { memo, useCallback, useState } from "react";
+export default async function Brouillon(props: { searchParams?: Promise<{ traitement?: string }> }) {
+  const searchParams = await props.searchParams;
+  const traitement = searchParams?.traitement
+  console.log(traitement)
 
-export default function Brouillon() {
-  return <div><Panier /></div>
-}
-
-const BoutonVider = memo(function BoutonVider({ onVider }: { onVider: () => void }) {
-  console.log("rendu BoutonVider");
-  return <button onClick={onVider}>Vider</button>;
-});
-
-function Panier() {
-  const [quantite, setQuantite] = useState(0);
-  const vider = useCallback(() => setQuantite(0), [])
+  const verres = traitement ? VERRES.filter((v) => v.traitement === traitement) : VERRES;
 
   return (
-    <>
-      <p>{quantite}</p>
-      <button onClick={() => setQuantite((q) => q + 1)}>+1</button>
-      <BoutonVider onVider={vider} />
-    </>
+    <div>
+      {verres.map((v) => (
+        <li key={v.nom}>{v.nom} - {v.traitement}</li>
+      ))}
+    </div>
   );
 }
