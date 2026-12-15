@@ -1018,3 +1018,55 @@ Le chapitre est vécu comme « choisir une base et comprendre Vercel ». Le code
 2. Exercice 3 (`bind`) si le temps le permet.
 3. Ensuite : **bloc fondations back-end** (HTTP, puis SQL), nouvelle conversation.
 4. Hors séance : « Use Workspace Version » de TypeScript sur le PC fixe · mise à jour de pnpm (méthode de la doc).
+
+## Session 175 — Révision des chapitres 01-11 + exercice 3 (`bind`) + exercice 4 (`bind` + `redirect`) : chapitre 11 terminé
+
+**Durée** : ~1h15 (mardi, 13h05-13h55 puis 18h30-19h). Énergie bonne. Arrêt volontaire, bloc terminé.
+
+**🎹 Raccourci** : non abordé (`Alt+F12` toujours à poursuivre).
+
+---
+
+### Révision des chapitres 01-11 (3 items, indépendants)
+
+- **Prédire — `params` vs `searchParams`** 🟢 / 🟡 : a, b, c justes (dont la 404 sans `page.tsx`). d (dossier `[ref]` renommé en `[id]`) : cause juste (la clé vient du nom du dossier), mais il croyait que ça « casse » → en réalité **aucune erreur** : le type est une promesse faite à TS, non comparée au dossier ; `params.ref` = `undefined` → affichage vide, bug silencieux.
+- **Déboguer — action serveur + `FormData`** 🟢 / 🟡 : log dans le terminal, raison juste. Bug localisé (champ sans `name`), mais `name="number"` proposé → le `name` doit être **la clé lue par `formData.get('prix')`** (`type` ≠ `name`).
+- **Server ou Client Component (4 composants)** 🟢 / 🟡 : A (`await sql`), B (`<Link>`), D (`useSearchParams`) justes. C faux : `onClick` (événement) laissé en Server Component → règle **hook OU événement → `'use client'`**.
+
+### Cours `bind` (demande de Frédéric : « cette nouvelle façon me perturbe »)
+
+- Un seul outil, **deux cases** : 1ʳᵉ = `this` (classes), suivantes = arguments figés (application partielle, `null` pour `this`). Formes longues en flèche données. 🟢 compris.
+- **Source vérifiée** (doc Next.js, guide Forms) : `bind` = méthode documentée pour passer un argument hors formulaire ; alternative `<input type="hidden">` (valeur dans le HTML, non encodée). Flèche impossible dans un Server Component : **de mémoire, non vérifié**.
+
+### Exercice 3 — `bind` + action serveur 🟢
+
+- `archiverMonture.bind(null, params.id)` juste du premier coup. Tests ✅. Commentaire d'usage ajouté en tête de fichier (adresse à taper).
+
+### Exercice 4 — `bind` + `redirect` (fusionné dans le même dossier, décision de Frédéric) 🟢
+
+- Dossier `exercice-bind-redirect-action-serveur/[id]/` (`page.tsx`, `action.tsx`, `confirmation/page.tsx`).
+- Import + `redirect` justes du premier coup. **Initiative non demandée** : cas du motif vide géré (`${motif && …}` + `?? "pas de motif"`), raisonnement juste ; fragilité signalée (`null` écrit en texte dans un template literal). Tests ✅ (avec / sans motif).
+- Question « le bouton n'est pas branché ? » → `<button>` = `submit` par défaut, c'est le `<form>` qui appelle l'`action` 🟢.
+
+---
+
+**Niveaux** : `params` / `searchParams` 🟢 (bug silencieux du nom de dossier 🟡) · `name` ↔ `formData.get` 🟡 · Server / Client : événement → client 🟡 · `bind` (deux cases) 🟢 compris · `bind` sur action serveur 🟢 · `redirect` 🟢 · `&&` / `??` sur chaîne vide 🟢.
+
+**🆕 Notions ouvertes ce jour** : `redirect` en pratique · application partielle avec `bind` · page de confirmation qui lit `params` + `searchParams`.
+
+**✅ Dettes soldées** : **chapitre 11 terminé** (lecture + 4 exercices) · **révision des chapitres 01-11 faite**.
+
+**⚠️ Mes erreurs**
+
+
+**🗑️ Instructions à mettre à jour**
+- §9 (consignes claires) : ajouter le format multi-fichiers ci-dessus.
+
+**🔄 Cycle de reprise** : `bind` sur action serveur → N+2 · `redirect` → N+2 · événement → `'use client'` → recroiser · `name` = clé de `formData.get` → recroiser.
+
+**🔄 Rotation** : **entrent** — un `onClick` suffit à exiger `'use client'` · `name` du champ = clé lue dans le `FormData` · nom de dossier `[x]` ≠ clé typée → `undefined` silencieux · `bind` : `this` (classes) vs argument figé (`null`, application partielle). **Restent** — dates (`toISOString().split('T')[0]`, mois à 0) · GET / POST · `Number("")` = `0` · Provider (moyenne) · `memo` / `useCallback` (entretien).
+
+**⏭️ Prochaine étape — S176 (nouvelle conversation)**
+1. Ouverture : énergie → révision éclair courte (une notion ancienne + un item de la rotation ci-dessus).
+2. **Bloc fondations back-end : HTTP** (client / serveur, requête / réponse, méthodes, codes de statut, en-têtes, cookies), puis SQL de base sur Neon (`revision-roadmap-S174.md`).
+3. Hors séance : commit de `nextjs-atelier` · « Use Workspace Version » de TypeScript sur le PC fixe · mise à jour de pnpm (méthode de la doc).

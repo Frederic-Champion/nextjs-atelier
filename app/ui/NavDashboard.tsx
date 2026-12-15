@@ -12,6 +12,7 @@ const LINKS = [
   { nom: "exercice-pagination-searchparams", href: "/exercice-pagination-searchparams" },
   { nom: "exercice-action-serveur-formdata", href: "/exercice-action-serveur-formdata" },
   { nom: "exercice-segment-dynamique-params", href: "/exercice-segment-dynamique-params" },
+  { nom: "exercice-bind-redirect-action-serveur", href: "/exercice-bind-redirect-action-serveur" },
 ];
 
 export function NavDashboard() {
