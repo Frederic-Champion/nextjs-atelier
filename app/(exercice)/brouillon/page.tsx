@@ -1,21 +1,14 @@
-const VERRES = [
-  { nom: "Ultra", traitement: "antireflet" },
-  { nom: "Extra-fin", traitement: "lumiere-bleue" },
-  { nom: "Confort", traitement: "antireflet" },
+export default function Brouillon() {
+  return <div>Brouillone</div>
+}
+
+const ventes = [
+  { modele: "Ultra", prix: 140 },
+  { modele: "Extra-fin", prix: 210 },
+  { modele: "Sport", prix: 95 },
 ];
 
-export default async function Brouillon(props: { searchParams?: Promise<{ traitement?: string }> }) {
-  const searchParams = await props.searchParams;
-  const traitement = searchParams?.traitement
-  console.log(traitement)
-
-  const verres = traitement ? VERRES.filter((v) => v.traitement === traitement) : VERRES;
-
-  return (
-    <div>
-      {verres.map((v) => (
-        <li key={v.nom}>{v.nom} - {v.traitement}</li>
-      ))}
-    </div>
-  );
-}
+const total = ventes.reduce((acc, a) => {
+  return acc += a.prix
+}, 0)
+console.log(total); // résultat attendu : 445

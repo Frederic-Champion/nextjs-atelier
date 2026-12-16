@@ -1070,3 +1070,79 @@ Le chapitre est vécu comme « choisir une base et comprendre Vercel ». Le code
 1. Ouverture : énergie → révision éclair courte (une notion ancienne + un item de la rotation ci-dessus).
 2. **Bloc fondations back-end : HTTP** (client / serveur, requête / réponse, méthodes, codes de statut, en-têtes, cookies), puis SQL de base sur Neon (`revision-roadmap-S174.md`).
 3. Hors séance : commit de `nextjs-atelier` · « Use Workspace Version » de TypeScript sur le PC fixe · mise à jour de pnpm (méthode de la doc).
+
+## Session 176 — Révision (dates, `reduce`) + bloc fondations back-end : HTTP parties 1 à 4 (requête / réponse, méthodes, codes, en-têtes, cookies)
+
+**Durée** : ~2h, en trois fois (mercredi). Énergie bonne au départ, fatigue en fin de soirée. Arrêt volontaire.
+
+**🎹 Raccourci** : non abordé (`Alt+F12` toujours à poursuivre).
+
+---
+
+### Révision éclair (2 items, indépendants)
+
+- **Prédire — dates** 🔴 / 🟡 : `toISOString()` sans le `.000` · `split("T")` imaginé comme un mélange d'objet et de tableaux (→ **toujours un tableau de chaînes**) · `[0]` juste · `getMonth()` inconnu (→ `11`, nombre, mois indexés à 0). **Demande de Frédéric : recroiser les dates plus tard, sur d'autres exercices** (« encore trop vague »).
+- **Écrire — `reduce` (somme)** 🟢 : juste. Détail : `acc += a.prix` → `acc + a.prix` suffit (c'est la valeur renvoyée qui compte). **`reduce` sort de la rotation (décision de Frédéric)**, sauf forme plus complexe jamais vue.
+
+### Source HTTP
+
+MDN « Un aperçu de HTTP » (FR, traduction communautaire, **source vérifiée**) : à lire **après** le cours, car elle mêle vite des notions avancées. Page Grafikart dédiée : non trouvée.
+
+### HTTP partie 1 — client / serveur, requête / réponse 🟢 (par l'observation)
+
+- Image du bon de commande au labo : client (navigateur, `fetch`) / serveur · requête = méthode + adresse + en-têtes · réponse = code + en-têtes + corps · **une requête → une réponse**, le client commence toujours. Lien fait avec `fetch` / `res.status` / `route.ts`.
+- **Observation Network** : prédit « 2 requêtes comme le StrictMode » → **23** (une requête par ressource : document, `.js`, polices, `.css`, favicon, `hmr` en dev) · StrictMode = rendus React, pas le réseau 🟢.
+- Onglet Réponse = HTML produit par les Server Components (pas le `.tsx`) 🟢 · adresse inconnue : prédit « une requête, 0 réponse » → **404 + corps** (page d'erreur Next.js), observé 🟢 · pas de réponse = pas de serveur (`ERR_CONNECTION_REFUSED`) 🟢.
+
+### HTTP partie 2 — méthodes et codes de statut 🟢
+
+- GET / POST / PUT / PATCH / DELETE ↔ CRUD ↔ SQL · données de GET dans l'adresse (`?`), de POST dans le corps · répéter un POST = recréer · un `<form>` ne connaît que GET / POST, une action serveur = toujours POST.
+- Familles 2xx / 3xx / 4xx / 5xx · réflexe : 4xx → la demande, 5xx → le serveur.
+- **Exercice : 7/7**, dont **PATCH** choisi à raison (modification partielle).
+- **Observation d'un POST** (exercice `bind` + `redirect`) : méthode prédite juste · motif prédit « dans l'adresse » 🔴 → **dans le corps**. Confusion causée par mon exercice : le `redirect` recopie le motif dans la 2ᵉ adresse (voir mes erreurs). Débloqué par l'image **adresse = écrit sur l'enveloppe / corps = la feuille dedans** + tableau enveloppe 1 (POST) / enveloppe 2 (après `redirect`) 🟡 « complexe mais compris ». Onglet Charge utile : vérification non confirmée.
+- 🟢 Confusion levée : `.get()` (méthode d'objet JS, lecture en mémoire) ≠ **GET** (requête HTTP) ; seul point commun : `export async function GET()` dans `route.ts`.
+- Vu au passage : POST d'action serveur en **200** + type `fetch` (redirection gérée par Next.js côté navigateur, **de mémoire, non vérifié**) · **304** = « pas modifié, garde ta copie » (cache).
+
+### HTTP partie 3 — en-têtes 🟡
+
+- `Content-Type`, `Accept`, `Authorization`, `Cache-Control` (`no-store` repéré dans sa capture), `Location`. Lien avec le `fetch` POST de son portfolio (`headers: { Accept: "application/json" }`).
+- **Exercice 4/4 juste, mais « je recopie ce que je viens de lire, je n'ai pas le contexte de l'usage »**.
+- Questions traitées : plusieurs en-têtes = **une seule** requête · la plupart sont **automatiques** (on n'en écrit que 3-4 soi-même, le reste se lit dans Network) · `Location` accompagne un 3xx · cache HTTP (copies de réponses, automatique) ≠ `localStorage` (ton code) 🟢 compris.
+
+### HTTP partie 4 — cookies 🔴 (fatigue, théorie sans code)
+
+- HTTP sans mémoire → `Set-Cookie` / `Cookie` renvoyé automatiquement · cookie (voyage vers le serveur) vs `localStorage` (jamais) · `HttpOnly`, `Secure`, `SameSite`, `Max-Age`.
+- Exercice : 1 🟢 (idée) · 2 🟢 (`HttpOnly`) · 3 ❌ (`localStorage` ne part jamais au serveur → invisible pour un Server Component).
+- **« Je ne comprends pas grand-chose ; si ce n'est pas du code, je ne vois pas où paramétrer tout ça. J'ai loupé des chapitres ? »** → non, rien de loupé : c'est le format (théorie sans code, en fin de soirée) qui coince. Cache (copies pour aller vite) vs cookie (étiquette pour être reconnu) redonné en deux lignes. Réponse sur le « où » : dans le code serveur (action, `route.ts`) ou par la bibliothèque d'authentification.
+
+### Hors séance (15/12 au soir) — marché local
+
+- Offres autour de Tours : surtout des ESN, en **Java / Angular / C#** ; du React / Node existe, rarement en junior. Annonces trouvées souvent périmées (2025).
+- Avis donné : **pas de changement de cap** (le SaaS d'abord) · Angular = l'ajout le moins coûteux (TS, composants, classes déjà acquis), Java = plusieurs mois (estimations de Claude). À trancher dans la **séance plan de candidature** · idée : alertes France Travail / Welcome to the Jungle / LinkedIn pour observer le marché jusqu'en avril.
+
+---
+
+**Niveaux** : dates 🔴 (à recroiser) · `reduce` 🟢 (sorti de rotation) · client / serveur, requête / réponse 🟢 · une requête par ressource 🟢 · 404 = une réponse 🟢 · méthodes + CRUD 🟢 · familles de codes 🟢 · adresse vs corps 🟡 · `.get()` JS vs GET HTTP 🟢 · en-têtes 🟡 (connus, usage pas encore concret) · cache vs `localStorage` 🟢 · cookies 🔴 (vus, non compris : à rendre concret par le code).
+
+**🆕 Notions ouvertes ce jour** : HTTP (client / serveur, requête / réponse) · onglet Network (méthode, état, en-têtes, réponse, charge utile, conserver le journal) · méthodes HTTP + CRUD · familles de codes de statut · 304 · en-têtes (`Content-Type`, `Accept`, `Authorization`, `Cache-Control`, `Location`) · cookies (`Set-Cookie` / `Cookie`, `HttpOnly`, `Secure`, `SameSite`, `Max-Age`).
+
+**✅ Dettes soldées** : aucune.
+
+**📌 Décisions de Frédéric**
+- Bloc HTTP au niveau **approfondi, « bon junior », pas le strict minimum** + à la fin du bloc, une **fiche de définitions courtes des notions laissées de côté** (TCP/IP, HTTP/2 et 3, proxies, négociation de contenu, HTTPS, CORS…).
+- **S177 : pas de révision éclair** (sauf N+2 / N+5) ; à la place, **résumé détaillé + tableau** de ce qui a été vu en S176.
+
+**⚠️ Mes erreurs**
+- **Deux heures de théorie HTTP presque sans code** : l'observation a marché (Network, 404), les cookies sont passés à côté en fin de soirée. **Correctif** : chaque notion HTTP alterne avec une observation dans F12 ou quelques lignes de code. Cookies → séance pratique.
+- **Observation du POST faite sur un exercice dont le `redirect` recopie le motif dans l'adresse** : la barre d'adresse contredisait la leçon « POST = corps ». **Correctif** : observer sur un cas sans élément parasite, ou prévenir de la 2ᵉ requête avant l'observation.
+
+**🔄 Cycle de reprise** : `bind` + `redirect` (S175) → **N+2 = S177** · HTTP partie 1-2 → N+2 ≈ S178 · cookies → rejouer par le code en S177 · dates → recroiser sur d'autres exercices (demande de Frédéric).
+
+**🔄 Rotation** : **entrent** — adresse vs corps (GET / POST) · familles de codes (4xx = la demande / 5xx = le serveur) · `.get()` JS vs GET HTTP · cache HTTP vs `localStorage` · dates (plusieurs formes, demande explicite). **Sort** — `reduce` (décision de Frédéric). **Restent** — `onClick` → `'use client'` · `name` = clé du `FormData` · Provider (moyenne) · `memo` / `useCallback` (entretien).
+
+**⏭️ Prochaine étape — S177**
+1. Ouverture : énergie → **N+2 `bind` + `redirect`** (un item court, autre code) → **résumé détaillé + tableau de la S176** (à la place de la révision éclair).
+2. **Cookies par le code** : une action serveur qui pose un cookie (API `cookies()` de Next.js **à vérifier dans la doc avant de la donner**) → F12 **Application → Cookies** (attributs visibles) → une page qui le lit.
+3. Puis un `route.ts` en GET + POST avec les bons codes de statut, appelé par `fetch`, observé dans Network.
+4. Fin du bloc HTTP : fiche des notions laissées de côté → bloc SQL.
+5. Hors séance : commit de `nextjs-atelier` · « Use Workspace Version » sur le PC fixe · mise à jour de pnpm (méthode de la doc).
