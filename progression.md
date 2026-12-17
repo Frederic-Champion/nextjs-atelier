@@ -4,7 +4,7 @@
 
 > ⚖️ **Temporalité** : le §7 des instructions porte la carte de niveau par domaine, **datée S163**. Ce journal ne la redouble pas — il la **corrige au fil des séances**. En cas de divergence, **la source la plus récente fait foi** : une entrée de session postérieure prime sur le §7, sans qu'il soit nécessaire de réécrire les instructions.
 
-> **Documents de référence** — `Archive-progression-Phase2-quat.md` (S137→S163) · `Archive-progression-Phase2-ter.md` (S94→S141) · `Archive-progression-Phase2-bis.md` (S60→S93) · `Archive-progression-Phase2.md` (S36→S59) · `Archive-progression-Phase1.md` (S1→S35) · `dettes-apprentissage.md` (registre, actualisé S163) · `audit-exercices-types.md` (actualisé S163 ; partie A vérifiée, partie B non sourcée) · `Projets_realises.md` (à jour S163) · `revision.md` (mesures fin Phase 1). `revision-roadmap-S174.md` (ordre de la Phase 2 révisé, ajouter à la session 174) ·
+> **Documents de référence** — `Archive-progression-Phase2-quat.md` (S137→S163) · `Archive-progression-Phase2-ter.md` (S94→S141) · `Archive-progression-Phase2-bis.md` (S60→S93) · `Archive-progression-Phase2.md` (S36→S59) · `Archive-progression-Phase1.md` (S1→S35) · `dettes-apprentissage.md` (registre, actualisé S163) · `audit-exercices-types.md` (actualisé S163 ; partie A vérifiée, partie B non sourcée) · `Projets_realises.md` (à jour S163) · `revision.md` (mesures fin Phase 1). `feuille-de-route-phase2-unique-S177.md` (ordre de la Phase 2 révisé, ajouter à la session 177) ·
 > Les archives sont consultables directement : pour tout détail sur une séance ou une notion antérieure à la S162, aller les lire plutôt que reconstruire de mémoire.
 > *Compte d'heures : ~414h au 04/11 (S141) + ~59h calculées sur les durées notées de S142 à S163.*
 > 📌 **Exception de chapitre : 2 séances gardées** (au lieu de 5).
@@ -1146,3 +1146,56 @@ MDN « Un aperçu de HTTP » (FR, traduction communautaire, **source vérifiée*
 3. Puis un `route.ts` en GET + POST avec les bons codes de statut, appelé par `fetch`, observé dans Network.
 4. Fin du bloc HTTP : fiche des notions laissées de côté → bloc SQL.
 5. Hors séance : commit de `nextjs-atelier` · « Use Workspace Version » sur le PC fixe · mise à jour de pnpm (méthode de la doc).
+
+## Session 177 — Résumé S176 + N+2 `bind` / `redirect` + premier `route.ts` + refonte de la roadmap et des instructions
+
+**Durée** : ~2h (jeudi) + ~1h30 (soir) d'organisation (roadmap, instructions). Énergie bonne. Arrêt volontaire.
+
+**🎹 Raccourci** : **`Alt+F12` (Peek Definition) validé et adopté.** Prochain raccourci : sur un besoin réel exprimé en séance.
+
+> 🧭 **Feuille de route en vigueur (S177, 17/12/2026)** : `feuille-de-route-phase2-unique-S177.md` est le **document unique qui fait foi** pour l'ordre et le contenu de la Phase 2. Il remplace `revision-roadmap-S174.md` et `rodmap_apprentissage_backend_vers_nextjsV2.md` (supprimés), et prime sur les §3-§4 des instructions jusqu'à leur prochaine refonte. Décisions clés : bloc back-end avant la suite du cours Next.js (HTTP → Express → SQL à la main → Prisma → Zod + authentification) · Express adopté comme « forme longue » d'un serveur · **la qualité de la formation passe avant la date d'avril 2027**.
+
+---
+
+### Ouverture (à la place de la révision éclair, demande de Frédéric)
+
+- **Résumé détaillé + tableaux de la S176** donnés (enveloppe, règles, méthodes, codes, en-têtes, cache / cookie / `localStorage`).
+- **N+2 `bind` + `redirect`** : correction juste (`annulerRdv.bind(null, params.id)`), mais raison erronée (« Next.js remplit le `null` ») → `null` occupe la case `this`. **Ressenti : « `bind` toujours pas compris »** → à pratiquer sur du code réel (modification d'un élément par `id`), pas par une nouvelle explication.
+- Questions traitées : **pourquoi une action serveur passe toujours en POST** (modifie, arguments dans le corps, en-tête identifiant l'action — de mémoire) 🟡 · **sens de circulation des en-têtes** (`Location` = en-tête de réponse ; un clic sur `<Link>` envoie un GET, le serveur peut répondre 3xx + `Location`) 🟡, « pas clair mais ça viendra peut-être ».
+
+### Premier `route.ts` (`nextjs-atelier`, `app/api/exercice-route-handler-get/route.ts`)
+
+- Questions de placement 🟢 : un dossier = une adresse = un seul répondant (`page.tsx` **ou** `route.ts`) · `api/` = convention, pas obligation (le cours utilise `app/query/`) · dans l'atelier, nom de dossier d'après la notion · `GET` = **nom réservé**, le paramètre `request` est libre.
+- 🔴 **`new URL(request.url).searchParams.get("marque")`** : « rien compris, `.url`, `.search` jamais vus ». J'ai d'abord retiré la notion de l'exercice → **refusé par Frédéric** (« le but est que je comprenne, pas de changer l'exercice »). Débloqué par la **forme longue** : `request.url` (texte) → `split("?")[1]` → `new URLSearchParams(texte)` → `.get()`, puis `new URL()` qui fait le découpage 🟡.
+- Confusion **`params` / `searchParams`** relancée par mon nom de variable (`params` dans la forme longue) → schéma de l'adresse (origine / chemin / après le `?`) + phrase « **`params` = quelle fiche, `searchParams` = quelles options** » 🟡.
+- **`Response`** (classe native, majuscule) : forme longue `new Response(JSON.stringify(…), { status, headers })` → `Response.json(…)` · `res.json()` (client, lit) vs `Response.json()` (serveur, fabrique) 🟡.
+- Exercice : `!resultat` → tableau vide truthy → `resultat.length === 0` 🟢 (corrigé seul). **`status: "404"` placé dans le corps** (champ JSON, code HTTP resté 200) → doit être le **2ᵉ argument `{ status: 404 }`** : correction **non faite**. Exercice mis de côté, il reviendra avec la grille Express → Next.js (étape 5).
+- Constat de Frédéric : « tu n'as pas oublié de m'enseigner quelque chose ? » → **oui** : les objets **`Request` / `Response`** (un serveur = une fonction qui reçoit une `Request` et renvoie une `Response`) n'avaient jamais été enseignés.
+
+### Organisation (après-midi)
+
+- **Roadmap classique front → back** donnée (HTTP → écrire un serveur → base de données → validation → authentification → raccourcis Next.js → production) : le cours Next.js sautait de l'étape HTTP à l'étape « raccourcis ».
+- Feuille de route externe (V1, puis V2) revue : **Express adopté** (je reviens sur l'écart de S174), SQL à la main avant Prisma, durées réalistes, méthode par étape.
+- **`feuille-de-route-phase2-unique-S177.md`** créé : fusion de la S174, de la V2 et de la discussion (cap et décisions, ordre de la Phase 2, bloc back-end avec critère de validation par étape, grille Express → Next.js, calendrier indicatif, sources vérifiées / à vérifier).
+- **📌 Décision de Frédéric sur le calendrier** : « je préfère être bien formé et ne pas bâcler mon apprentissage ; je ne serai que plus recrutable si je suis bien préparé ». Le 20 avril 2027 reste un souhait, plus une contrainte.
+
+---
+
+**Niveaux** : `bind` 🟢 écrit / 🔴 compris · action serveur = POST 🟡 · sens des en-têtes (`Location`) 🟡 · `route.ts` + `GET` réservé 🟡 · `request.url` + `new URL` + `URLSearchParams` 🟡 (forme longue) · `params` vs `searchParams` 🟡 (rechute) · `Response.json` + 2ᵉ argument `{ status }` 🔴 · tableau vide truthy 🟢.
+
+**🆕 Notions ouvertes ce jour** : `route.ts` en pratique · objets `Request` / `Response` · `new URL()` · `Response.json(corps, { status })` · convention `app/api/`.
+
+**✅ Dettes soldées** : aucune.
+
+**⚠️ Mes erreurs**
+- Suite à plusieurs erreurs (exercices sur des notions non enseignées, notion retirée au lieu d'être expliquée, explications confuses), **les instructions §1, §6 et §9 ont été refondues** par Frédéric (cinq vérifications avant chaque cours ou exercice, calibrage par le niveau sur la notion, annonce du mode, conversations trop longues).
+
+**🔄 Cycle de reprise** : `bind` → recroiser **en code réel** (modification par `id`), pas en théorie · `params` vs `searchParams` → recroiser · HTTP parties 1-2 → N+2 ≈ S178 · `Request` / `Response` → reprises naturellement avec Express (`req` / `res`).
+
+**🔄 Rotation** : **entrent** — `Response.json(corps, { status })` (le code dans le 2ᵉ argument, jamais dans le corps) · `params` = quelle fiche / `searchParams` = quelles options. **Restent** — adresse vs corps · familles de codes · `.get()` JS vs GET HTTP · cache vs `localStorage` · dates · `onClick` → `'use client'` · `name` = clé du `FormData`.
+
+**⏭️ Prochaine étape — S178 (nouvelle conversation)**
+1. Ouverture : énergie → révision éclair (un N+2 HTTP sur un autre code, une notion ancienne).
+2. **Étape 1, reste** : cookies observés dans F12 (onglet Application) + fiche des notions HTTP laissées de côté.
+3. **Étape 2 — Express** : où s'exécute ce code → Node.js → premier serveur à une seule route GET, observé dans le navigateur et Thunder Client (version d'Express et procédure **vérifiées dans la doc avant installation**).
+4. Hors séance : commit de `nextjs-atelier`.
