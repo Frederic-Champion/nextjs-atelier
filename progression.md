@@ -1199,3 +1199,64 @@ MDN « Un aperçu de HTTP » (FR, traduction communautaire, **source vérifiée*
 2. **Étape 1, reste** : cookies observés dans F12 (onglet Application) + fiche des notions HTTP laissées de côté.
 3. **Étape 2 — Express** : où s'exécute ce code → Node.js → premier serveur à une seule route GET, observé dans le navigateur et Thunder Client (version d'Express et procédure **vérifiées dans la doc avant installation**).
 4. Hors séance : commit de `nextjs-atelier`.
+
+## Session 178 — Révision + fin de l'étape 1 HTTP (cookies observés, 400/401/403, scénario de connexion, fiche) + ouverture de l'étape 2 : Node.js et serveur `node:http`
+
+**Durée** : ~2h30 (vendredi). Énergie bonne. Arrêt volontaire.
+
+**🎹 Raccourci** : non abordé.
+
+---
+
+### Révision éclair (3 items, indépendants)
+
+- **Prédire — requêtes HTTP (N+2)** 🟢 : méthodes, adresse vs corps, 500 = le serveur, tout est juste. Précision : « ne répond pas » (aucun code, `ERR_CONNECTION_REFUSED`) ≠ « répond 500 » (a planté en traitant la demande).
+- **Déboguer — `Response.json`** : ⚠️ notion jamais enseignée (voir mes erreurs). Réponses justes quand même (200 reçu, `{ status: 404 }` en 2ᵉ argument). **Remarque de Frédéric : `Response` est à enseigner, pas à réviser** → à l'étape 2, comme traduction de `res.status().json()`.
+- **Écrire — `localStorage` + JSON** 🟢 : juste. Manque le type de retour `: string[]` demandé par la consigne (sinon `JSON.parse` → `any`).
+
+### Étape 1 (HTTP) — terminée, sauf le critère de validation
+
+- **Cookies observés** sur fr.wikipedia.org en navigation privée 🟢 (compris par l'observation) : `Set-Cookie` dans la réponse → `Cookie` dans la requête suivante, **ajouté automatiquement, sans les attributs** → Application → Cookies. Redirection repérée au passage (`Content-Length: 0` + `Location`).
+- Attributs : `Expires` / `Max-Age` (**en secondes**) 🟢 · `Session` = jeté à la fermeture **du navigateur**, pas de l'onglet 🟢 · **`HttpOnly` et `Secure` confondus** 🟡 → corrigé : `HttpOnly` = le JS de la page peut-il le lire ? / `Secure` = ne voyage qu'en HTTPS. Lien avec XSS et `textContent`. · `SameSite` (`None`, `Lax` par défaut) 🟡 lecture.
+- **400 / 401 / 403 / 404** : exercice 5/6. Le cas difficile (formulaire sans e-mail → 400) est juste. Erreur : un corps invalide (`prix: "gratuit"`) → 200 au lieu de **400** (validation non pensée). 🆕 **201 Created** pour une création. Piège du vocabulaire : 401 = « non identifié ».
+- **Scénario de connexion** : demandé comme critère **avant d'avoir été déroulé** (mon erreur). Tentative : `GET` au lieu de `POST`, `Content-Type` inconnu, mais corps / 401 / 2xx / cookies justes. Cours complet donné ensuite (POST + `Content-Type: application/json` → vérification → identifiant de session → 200 + `Set-Cookie` ou 401 → `Cookie` renvoyé par le navigateur). « Un peu plus clair ».
+- **Le format JSON** : « jamais vraiment expliqué » → posé (texte, règles strictes, `stringify` / `parse`) 🟢 compris.
+- Une requête ne dépend pas d'un changement d'URL (`fetch`, ressources, `<Link>` de React Router) 🟢.
+- **Fiche `claude/fiche-notions-http-laissees-de-cote.md`** créée dans les documents du projet, lue en entier. À retravailler : **CORS** (étape 2) et **HTTPS** (le principe). Comment repérer un proxy (réglages Windows / en-têtes `X-Cache`, `Age`, `Via`) 🟢.
+- MDN « Un aperçu de HTTP » lu seul.
+
+### Étape 2 — ouverte : Node.js
+
+- **JavaScript = un langage / Node.js = un environnement** (même moteur V8, autres outils : fichiers, réseau, `process.env` ; ni `document` ni `window`) 🟢 compris. Lien fait : npm, Vite, Prettier et ESLint tournent sur Node.
+- Observation `node essai.js` 🟢 : `v24.15.0`, `typeof document` → `undefined`. 🆕 `typeof` sur une variable inexistante ne plante pas. ⚠️ Comparaison faite dans la console de **claude.ai**, qui définit son propre `process` (ligne vide) → test sur `about:blank` non fait.
+- **Node → Express → Next.js** = de plus en plus automatisé, de moins en moins visible (analogie formulée par Frédéric, corrigée : « automatisé », pas « performant ») · Next.js n'utilise pas Express 🟢.
+- **Décision** : Node n'est pas étudié comme une matière à part, ses notions utiles viennent avec Express.
+- **Serveur `node:http`** (`serveur.mjs`, observation, code donné en entier) 🟢 : `GET /montures` → 200 + JSON · `/lunettes` → 404 · logs dans le terminal · requête automatique de Chrome (`/.well-known/…devtools.json`) · en-têtes ajoutés par Node (`Date`, `Connection`…). Prédiction 🟡 : réponse imaginée en objet JS, alors que c'est du texte JSON (guillemets sur les clés). Constat posé : pas de tri par méthode, `if` par adresse, `writeHead` + `stringify` + `end` à la main → ce qu'Express automatise.
+- `.mjs` / `.cjs` · modules ES vs CommonJS (`require` = legacy) 🟢 compris (lecture).
+- Dossier `C:\dev\essainode\` hors OneDrive (brouillon, pas un dépôt).
+
+---
+
+**Niveaux** : méthodes / adresse vs corps 🟢 · `localStorage` + JSON 🟢 · cookies (trajet) 🟢 observé · `HttpOnly` vs `Secure` 🟡 · `Max-Age` / `Session` 🟢 · `SameSite` 🟡 · 400 / 401 / 403 / 404 🟢 · 201 🟡 nouveau · scénario de connexion 🟡 (déroulé, pas encore reproduit) · JSON comme format 🟢 · Node vs navigateur 🟢 · serveur `node:http` 🟢 compris (observation, rien écrit seul) · ESM / CommonJS 🟢 lecture · `Response` ❌ non enseigné.
+
+**🆕 Notions ouvertes ce jour** : cookies en observation (`Set-Cookie` / `Cookie`, Application → Cookies, attributs) · 201 · 401 vs 403 · scénario de connexion · JSON comme format de texte · Node.js (environnement, `process`) · `node:http` (`createServer`, `req` / `res`, `writeHead`, `end`, `listen`, port) · `.mjs` / `.cjs`, ESM / CommonJS · `typeof` sur une variable inexistante.
+
+**✅ Dettes soldées** : **étape 1 HTTP terminée** (sauf le critère de validation, à passer à froid).
+
+**⚠️ Mes erreurs**
+1. **`Response.json` mis en révision sans avoir été enseigné**, la même erreur que pour `metadata`. Correctif : avant de tirer un item, vérifier que la notion a eu un **cours et une pratique**, pas seulement un croisement.
+
+
+**🔄 Cycle de reprise** : **critère de l'étape 1 (schéma de connexion, feuille blanche) → ouverture S179** · cookies (`HttpOnly` / `Secure`) → N+2 ≈ S180 · 400 / 401 / 403 + 201 → N+2 ≈ S180 · HTTP parties 1-2 → N+5 ≈ S181 (N+2 tenu) · Node vs navigateur → N+2 ≈ S180 · `bind` → recroiser en code réel · `params` / `searchParams` → recroiser.
+
+**🔄 Rotation** : **entrent** — `HttpOnly` (qui peut lire) vs `Secure` (par où ça voyage) · 401 (qui es-tu ?) vs 403 (pas le droit) · 201 vs 200 · `Max-Age` en secondes · JSON = texte (guillemets sur les clés) · `typeof` sur une variable inexistante. **Sort (jamais tiré avant d'être enseigné)** — `Response.json(corps, { status })`, à voir à l'étape 2. **Restent** — adresse vs corps · familles de codes · `.get()` JS vs GET HTTP · cache vs `localStorage` · dates · `onClick` → `'use client'` · `name` = clé du `FormData`.
+
+**🗑️ Instructions à mettre à jour**
+- §10 (documents du projet) : ajouter `claude/fiche-notions-http-laissees-de-cote.md`.
+- `feuille-de-route-phase2-unique-S177.md` : étape 1 terminée (critère restant), étape 2 commencée (Node).
+
+**⏭️ Prochaine étape — S179**
+1. Ouverture : énergie → **critère de l'étape 1 à froid** (schématiser la connexion sur une feuille blanche) → révision éclair courte.
+2. **Étape 2 — premier projet Express** : nouveau dépôt (nom à choisir), npm, `"type": "module"`. Version d'Express, procédure d'installation et outillage TypeScript **à vérifier dans la doc avant de les donner** (Express 5.x vu sur la doc S178). Réécrire `serveur.mjs` en Express et comparer les deux.
+3. Thunder Client : à vérifier avant installation.
+4. `Response` : enseigné comme traduction Next.js de `res.status().json()`, quand Express sera en place.
