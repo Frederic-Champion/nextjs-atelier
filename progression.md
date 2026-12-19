@@ -1260,3 +1260,73 @@ MDN « Un aperçu de HTTP » (FR, traduction communautaire, **source vérifiée*
 2. **Étape 2 — premier projet Express** : nouveau dépôt (nom à choisir), npm, `"type": "module"`. Version d'Express, procédure d'installation et outillage TypeScript **à vérifier dans la doc avant de les donner** (Express 5.x vu sur la doc S178). Réécrire `serveur.mjs` en Express et comparer les deux.
 3. Thunder Client : à vérifier avant installation.
 4. `Response` : enseigné comme traduction Next.js de `res.status().json()`, quand Express sera en place.
+
+## Session 179 — Critère étape 1 (HTTP) + déplacement hors OneDrive + étape 2 : premier serveur Express en TypeScript
+
+**Durée** : ~2h15 effectives (samedi). Énergie bonne. Arrêt volontaire (fin du temps disponible).
+*(Vendredi soir, + ~30 min : lecture solo MDN « Utiliser les cookies HTTP ».)*
+
+**🎹 Raccourci** : aucun nouveau raccourci utilisé.
+
+---
+
+### Critère de validation de l'étape 1 (scénario de connexion, à froid)
+
+- 🟢 Juste sans aide : POST · `Content-Type: application/json` · identifiants dans le corps · 200 + cookie ou 401 · 5xx ajouté seul.
+- 🟡 Avec aide : nom des en-têtes (`Set-Cookie` trouvé à moitié, `Cookie` donné) · étape de vérification par le serveur (ajoutée sur question) · **navigation confondue avec une redirection** (« l'URL change donc 3xx ») → tableau : clic sur un lien = un GET → 200 / redirection = le serveur décide, 3xx + `Location`, deux requêtes (rapprochement `<Link>` / `<Navigate>`) 🟢 compris.
+- Idée du badge d'accès + HTTP sans mémoire : juste, avec ses mots.
+- Nuance donnée : corps ≠ secret (lisible dans Réseau), c'est HTTPS qui protège le trajet.
+- **Étape 1 validée.** Le scénario reviendra en code à l'étape 4.
+
+### Révision éclair (2 items, indépendants)
+
+- **Prédire — dates natives** 🟡 : `getFullYear` / `getMonth` (11) / `getMonth() + 1` justes. `getDate()` confondu avec l'affichage complet (→ 25) · `getDay()` répondu « Friday » (→ 5, nombre, 0 = dimanche).
+  **Demande de Frédéric** : recroiser les dates (natif + date-fns) **en conditions réelles, doc ouverte, pas en révision éclair**, quand un vrai besoin se présentera (pas forcément la prochaine séance).
+- **Déboguer — hook d'accès sans garde** 🟢 : garde + `throw` + `return` justes du premier coup. Le « pourquoi » (`null` hors Provider → narrowing) donné.
+
+### Déplacement hors OneDrive (fait par Frédéric, PC portable)
+
+- Bureau sorti de OneDrive : `[Environment]::GetFolderPath("Desktop")` → `C:\Users\fred_\Desktop` ✅.
+- `nextjs-atelier` : pnpm a détecté l'ancien chemin absolu (`Unexpected virtual store location`) et a reconstruit `node_modules` seul (100 % réutilisé), `pnpm dev` OK, pages en 200.
+- `git remote -v` expliqué 🟢. Vérifications Git faites.
+- **PC fixe** : Frédéric ne pense pas qu'il soit sous OneDrive → à vérifier à la prochaine séance sur le fixe.
+- Mise à jour de pnpm (12.30.1) proposée par le terminal via `Invoke-WebRequest | Invoke-Expression` → refusée, règle maintenue.
+
+### Étape 2 — premier projet Express (`express-atelier`, `Desktop\Repo GitHub\`, npm)
+
+- **Sources vérifiées** : expressjs.com « Installing » (Express 5.x, Node ≥ 18, TS en lançant `node src/app.ts` sans compilation, Node ≥ 22.18) · typescript-eslint « Dependency Versions » (TS pris en charge `>=4.8.4 <6.1.0`, pas la 7) · nodejs.org « Previous Releases » (Node 24 et 26 tous deux LTS).
+- Installation : `express` en `dependencies`, `typescript` + `@types/express` + `@types/node` en `devDependencies`.
+- 🟡 → 🟢 `compilerOptions` collé dans `package.json` (clé ignorée sans erreur) → déplacé dans `tsconfig.json` (config recommandée par la doc Node). Rôle de chaque fichier : npm lit `package.json`, TypeScript lit `tsconfig.json`.
+- **Versions** : TS 7 installé par défaut → **TS `~6.0.2`** (typescript-eslint ne prend pas la 7, doc vérifiée) · `@types/node` 26 → **24** (aligné sur le Node installé). Question de Frédéric « pourquoi ne pas monter Node ? » → légitime : Node 26 est LTS. **Décision** : mise à jour vers Node 26 **hors séance, sur les deux PC le même jour**, puis `@types/node` à 26.
+- **`"type": "commonjs"` (ajouté par npm 11) → `"module"`** : contre-épreuve faite par Frédéric → erreur TS 1295 vue dans VS Code **avant** l'exécution, solution lue dans le message lui-même 🟢. Le champ `main` = point d'entrée d'une bibliothèque, inutile ici 🟢.
+- **Premier serveur** (code de la doc) : ligne par ligne + tableau `node:http` ↔ Express (tri par méthode et par adresse, `writeHead` / `end` → `res.send`, 404 automatique, `listen`) 🟢 compris.
+- **Observations dans Réseau** 🟢 : `res.send` → 200 + `text/html; charset=utf-8` · `/lunettes` → `Cannot GET /lunettes` en 404 automatique · **304** compris par le couple `ETag` (réponse) / `If-None-Match` (requête), même mécanique d'aller-retour automatique que `Set-Cookie` / `Cookie` · `X-Powered-By: Express` · case « Désactiver le cache » (cochée pour voir la vraie réponse en dev).
+- **Scripts** : `dev` = `node --watch src/app.ts` · `typecheck` = `tsc --noEmit` → « exécuter (Node efface les types) ≠ vérifier (`tsc` les lit) » 🟡 → 🟢 **compris par l'observation** (`const prix: number = "cent"` : le serveur tourne, `typecheck` signale l'erreur). Callback de `listen` (message au démarrage).
+- **Exercice `GET /montures` + `res.json`** 🟢 : juste du premier coup (constante typée hors de la route). Détails : points-virgules (→ Prettier), callback de `listen` absent dans la version finale.
+- **Fin de séance** : `.gitignore`, Prettier, ESLint + typescript-eslint (`typescript` retiré de la commande de la doc pour ne pas réinstaller la 7), dépôt GitHub → **état à confirmer en ouverture**.
+
+---
+
+**Niveaux** : scénario de connexion 🟢 (validé) · navigation vs redirection 🟡 (compris sur tableau) · en-tête `Cookie` 🟡 · dates natives 🟡 · hook d'accès + garde 🟢 · `package.json` vs `tsconfig.json` 🟢 · `"type"` / ESM 🟢 · versions et compatibilités (TS 7, `@types/node`) 🟢 compris · Express : `app.get` / `req` / `res` / `res.send` / `listen` 🟢 compris · `res.json` 🟢 (écrit seul) · ETag / 304 🟢 observé · `tsc --noEmit` vs exécution 🟢 observé · `node --watch` 🟢.
+
+**🆕 Notions ouvertes ce jour** : Express 5 (`express()`, `app.get`, `req` / `res`, `res.send`, `res.json`, `app.listen` + callback, 404 automatique) · TypeScript exécuté par Node (*type stripping*) · `tsconfig.json` pour Node (`nodenext`, `erasableSyntaxOnly`, `verbatimModuleSyntax`) · champ `"type"` et champ `main` du `package.json` · LTS de Node · ETag / `If-None-Match` · `X-Powered-By`.
+
+**✅ Dettes soldées** : **étape 1 HTTP validée** · déplacement hors OneDrive (PC portable).
+
+**⚠️ Mes erreurs**
+
+**🔄 Cycle de reprise** : Express (`app.get`, `res.send` / `res.json`) → N+2 ≈ S181 · exécuter vs vérifier (`tsc --noEmit`) → N+2 · navigation vs redirection + en-tête `Cookie` → recroiser · cookies (`HttpOnly` / `Secure`) et 400 / 401 / 403 + 201 → N+2 prévu S180 · Node vs navigateur → N+2 ≈ S180 · `bind` et `params` / `searchParams` → recroiser.
+
+**🔄 Rotation** : **entrent** — clic sur un lien (navigation, 200) vs redirection (3xx + `Location`, deux requêtes) · `Set-Cookie` (réponse) / `Cookie` (requête) · `getDate` (jour du mois) / `getDay` (jour de la semaine, nombre) en lecture seulement · `package.json` (npm) vs `tsconfig.json` (TypeScript) · exécuter vs vérifier les types. **Sort** — rien. **Restent** — `HttpOnly` vs `Secure` · 401 vs 403 · 201 vs 200 · JSON = texte · adresse vs corps · `onClick` → `'use client'` · `name` = clé du `FormData`.
+
+**🗑️ Instructions à mettre à jour**
+- §2 (dépôts) : ajouter `express-atelier` (npm, `main`) · dépôts du PC portable désormais dans `C:\Users\fred_\Desktop\Repo GitHub\` (hors OneDrive).
+- §5 : Node 24 → passage à Node 26 LTS prévu (deux PC) · TypeScript : rester en `~6.0.2` tant que typescript-eslint ne prend pas la 7.
+- §10 / feuille de route : étape 1 ✅ validée, étape 2 commencée.
+
+**⏭️ Prochaine étape — S180**
+1. Ouverture : énergie → **confirmer l'état de fin de séance** (`.gitignore`, Prettier, ESLint, `npm run lint`, dépôt GitHub poussé), finir ce qui manque.
+2. Révision éclair (N+2 cookies / 401-403-201 / Node vs navigateur, sur un autre code).
+3. **Étape 2, suite** : `GET /montures/:id` (`req.params`) + 404 quand l'`id` n'existe pas (`res.status(404).json(...)`) → puis `Response.json(corps, { status })` enseigné comme traduction Next.js.
+4. Thunder Client : à vérifier avant installation.
+5. Hors séance : Node 26 + mise à jour de pnpm (méthode de la doc) sur les deux PC le même jour · vérifier le chemin des dépôts sur le PC fixe.
